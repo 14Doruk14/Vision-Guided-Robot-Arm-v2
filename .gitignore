@@ -1,0 +1,17 @@
+# STM32CubeIDE build output
+stm32/Debug/
+stm32/Release/
+*.o
+*.elf
+*.map
+*.list
+
+# Python
+__pycache__/
+*.pyc
+
+# Large / generated files
+*.pt
+*.onnx
+videolar/
+kayitlar/
