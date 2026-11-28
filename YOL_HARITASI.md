@@ -29,8 +29,8 @@ Durum işaretleri: ✅ bitti · 👉 şu an · ⬜ sırada
 - ✅ **2c** Rampa: tüm eklemler aynı anda, sarsılmadan hedefe varır (smoothstep, 20 ms adım, kol_baslat/kol_git, 3000 ms uygun) (28.11)
 
 ### 3. UART komutları (STM32 ↔ Pi)
-- 👉 **3a** USART2 (PA2 TX / PA3 RX, 115200), ilk cevap: `PONG`
-- ⬜ **3b** Satır okuma (DMA)
+- ✅ **3a** USART2 (PA2 TX / PA3 RX, 115200), ilk cevap: `PONG` (28.11: Pi /dev/ttyAMA0 ↔ PA2/PA3, PONG geldi)
+- 👉 **3b** Satır okuma (DMA)
 - ⬜ **3c** Komutlar: `M,taban,omuz,dirsek,kiskac[,ms]` · `H` · `S` · `X` + hata cevapları
 - ⬜ **3d** Pi tarafı: `kol_seri.py` (Python, pyserial)
 
