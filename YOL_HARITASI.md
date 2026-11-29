@@ -3,7 +3,7 @@
 Görev: Satranç tahtasındaki küp ve silindirleri kamerayla bul, sınıflandır, robot kolla ayrı kutulara koy.
 
 ```
-Kamera ──► Pi 5 (Python) ──UART──► STM32 (C) ──I2C──► PCA9685 ──► 4 servo
+Kamera ──► Pi 5 (Python) ──UART──► STM32 (C) ──TIM1 PWM──► 4 servo   (29.11: PCA9685 çıkarıldı)
            görüntü, kinematik,      komut, sınır,
            görev planı              yumuşak hareket
 ```
@@ -30,9 +30,9 @@ Durum işaretleri: ✅ bitti · 👉 şu an · ⬜ sırada
 
 ### 3. UART komutları (STM32 ↔ Pi)
 - ✅ **3a** USART2 (PA2 TX / PA3 RX, 115200), ilk cevap: `PONG` (28.11: Pi /dev/ttyAMA0 ↔ PA2/PA3, PONG geldi)
-- 👉 **3b** Satır okuma (DMA)
-- ⬜ **3c** Komutlar: `M,taban,omuz,dirsek,kiskac[,ms]` · `H` · `S` · `X` + hata cevapları
-- ⬜ **3d** Pi tarafı: `kol_seri.py` (Python, pyserial)
+- ✅ **3b** Satır okuma (DMA) (28.11: ReceiveToIdle_DMA + HT kapalı, satir_hazir bayrağı, P→PONG, diğer→?satır)
+- ✅ **3c** Komutlar: `M,taban,omuz,dirsek,kiskac[,ms]` · `H` · `S` · `X` + hata cevapları (29.11: M→OK/ERR,FORMAT/RANGE, H eve 2 s, S→`S,a,b,c,d` tam sayı, X→PWM 0 servo gevşer, bilinmeyen→ERR,UNKNOWN)
+- 👉 **3d** Pi tarafı: `kol_seri.py` (Python, pyserial)
 
 ---
 
@@ -100,6 +100,17 @@ Böylece hem düz program hem ROS düğümü hem RL simülasyonu aynı kodu kull
   ulaşılamayan hedefte davranış, yol düzgünlüğü, kalibrasyon gürültüsüne dayanıklılık;
   isteğe bağlı birkaç hedef gerçek kolda
 
+### 14. En hızlı dizme: 3'er katlı kuleler (11'den sonra, 12'den önce)
+Hedef: nesneleri al, başka yerde **sıra hâlinde 3'er katlı kuleler** yap, en kısa sürede.
+Kaynak önce dağınık (birbirine değmeyen), sonra 3'er katlı kuleler (kat sayısı bilinir; kamera derinlik görmez → z hesaplanır, en üstten başlanır).
+- ⬜ **14a** Hedef yerleri: sıra boyunca kule (x, y); kat k için z = taban + k·küp boyu;
+  en üst kat erişim alanında mı (adım 7 IK), kıskaç açıklığı küpe yetiyor mu
+- ⬜ **14b** Sıra optimizasyonu 💻: hangi küp → hangi kule/kat, hangi sırayla;
+  kısıt: kule alttan dolar, kaynak kule üstten boşalır; "en yakın" kuralı vs kısıtlı tam arama (5–9 küp)
+- ⬜ **14c** Mesafeye göre hareket süresi (sabit 1000 ms yerine)
+- ⬜ **14d** Kule bırakma hassasiyeti 🏠: hız ↑ → sallanma ↑ → devrilme; devirmeyen en yüksek hızı bul
+- ⬜ **14e** Ölçüm: rastgele sıra vs en iyi sıra süresi, devrilen kule sayısı, başarı oranı
+
 ---
 
 ## Takvim (27.11.2026'dan itibaren, ~26 hafta)
@@ -108,23 +119,72 @@ Böylece hem düz program hem ROS düğümü hem RL simülasyonu aynı kodu kull
 |---|---|---|---|
 | Bu dönem | 6,5 hafta | 1–7 (STM32, kumanda, kinematik, kalibrasyon, IK) + yedek pay | "Şu noktaya git" deyince kol gidiyor |
 | Ara (kol evde, her şey var) | 4 hafta | 8–11 (kamera, homografi, tespit, görev); hafif tempo | Kol tahtayı kendi kendine temizliyor |
-| Yeni dönem | 16 hafta | 12 ROS 2 → 13 RL → hocanın eklemeleri → rapor, testler, sunum | Proje teslimi |
+| Yeni dönem | 16 hafta | 14 en hızlı dizme (~2 hafta) → 12 ROS 2 → 13 RL → hocanın eklemeleri → rapor, testler, sunum | Proje teslimi |
 
 Hocayla bu dönem içinde bir kez planı konuş (beklenti, ara rapor, ROS/RL kabulü).
+
+### Boş dönem planı 03.12 – 05.01 (29.11 belirlendi) · haftada 4 gün, günde 1–2 parça · 🏠 kol/kamera gerekli · 💻 sadece bilgisayar
+
+| Hafta | Tarih | Parçalar | Sonunda |
+|---|---|---|---|
+| 1 | 03.12 – 06.12 | 3d 🏠 · 4a 🏠 · 4b 🏠 | Kol klavyeyle oynuyor, duruş kaydı var |
+| 2 | 07.12 – 13.12 | 5a · 5b · 5c · 5d 💻 (hızlı, eski koddan biliniyor) · 6a · 6b · 6c 🏠 | İleri kinematik + kalibrasyon tamam |
+| 3 | 14.12 – 20.12 | 7a 💻 (2–3 gün) · 7b 💻 · 7c 💻+🏠 | "Şu noktaya git" → kol gider |
+| 4 | 21.12 – 27.12 | 8a 🏠 · 8b 🏠 · 9a 🏠 · 9b 🏠 · 10a 💻 · 10b 💻 | Kamera tahtayı mm cinsinden görüyor |
+| 5 | 28.12 – 05.01 | 10c 💻 · 11a 🏠 · 11b 🏠 · 11c 🏠 | Kol tahtayı kendi kendine temizliyor |
+
+Not: İleri kinematik (5) eski projeden biliniyor → hızlı geçilir. Asıl zaman 7a (ters kinematik) için ayrıldı. 9–10 için kamera fotoğrafları evde çekilirse işleme kodu dışarıda (💻) yazılabilir. Geride kalınırsa 11 ara döneme kayar; öne geçilirse 14 başlar (14b 💻 her zaman öne alınabilir: 5'ten sonra laptopta yazılır).
 
 ---
 
 ## Sonra bakılacaklar (planda yok)
 - MoveIt kinematik eklentisi (C++), çarpışma kontrollü yol planlama
 
+### Görev fikirleri (11'den sonra, hepsi "bul → al → bırak" üstüne kural)
+**Kolay**
+- Ayıklama: küp → sol kutu, silindir → sağ kutu (istenirse renge göre)
+- Dizme: nesneleri tahtada sıraya dizme (ör. boyuta göre soldan sağa)
+- Öğret-tekrarla: klavyeyle pozları kaydet, sırayla oynat (servo konum bildirmez → elle gezdirme yok)
+- Tahta boşaltma sayacı: kaç nesne aldı, kaç başarısız, ekrana/dosyaya yaz
+
+**Orta**
+- Göreceli yerleştirme: "küpü silindirin yanına/önüne koy"
+- Üst üste koyma (kule): her katta z += küp boyu; kalibrasyon testi
+- Bırakmadan sonra bak: kamera kontrol eder, yanlışsa düzeltir (kapalı döngü)
+- Yeri değişen nesne: alırken kamera tekrar bakar, nesne kaydıysa hedefi günceller
+- Kıskaç tuttu mu kontrolü: kaldırdıktan sonra kamera nesne tahtada kaldı mı bakar
+
+**Büyük / gösterişli**
+- XOX oynama: kamera hamleni görür, kol taşını koyar
+- Yazılı/sesli komut: "kırmızı küpü sağ kutuya koy" → komut çevirici (kelime ayrıştırıcı veya dil modeli)
+- Telefondan tıkla-git: Pi'de web sayfası, kamera görüntüsüne dokun → kol gider (homografi 9)
+- Kalemle çizme: düz çizgi / kare / harf; IK + doğrusal ara noktalar
+- Taşıma bandı benzeri: elle kaydırılan nesneyi hareket hâlinde yakalama
+
+(En hızlı dizme fikri 29.11'de plana alındı → adım 14.)
+
 ---
 
-Toplam: 13 adım, yaklaşık 40 parça.
+Toplam: 14 adım, yaklaşık 45 parça.
 
 ---
 
 ## Notlar
+
+- **29.11 PCA9685 → STM32 TIM1 PWM:** PCA kanalları arızalandı (Arduino testinde servolar + adaptör sağlam çıktı). TIM1 CH1–4 = PE9 taban, PE11 omuz, PE13 dirsek, PE14 kıskaç; PSC 167, ARR 19999 → CCR = µs (500–2500). `servo_pwm.c/.h` yeni alt katman; `kol.c` sadece 4 satır değişti; `pca9685.c` projede duruyor. Servolar 5 V adaptörden, GND ortak. Kıskaç sınırı 25–85.
 - Eklem isimleri yanıltıcı (eski projeden): kanal 2 "DIRSEK" aslında **üst kolu (1→5)** öne/arkaya yatırır,
   kanal 1 "OMUZ" tahrik çubuğuyla **ön kolu (5→7)** yukarı/aşağı eğer. Resim: `kol_eklemleri.png`.
   5a'da enum'u `UST_KOL` / `ON_KOL` olarak yeniden adlandır (sınır tablosu dahil).
 - Adım 3'te: `kol_git`'e en yüksek hız sınırı (ör. 30°/s) → süre mesafeye göre kendiliğinden uzar.
+- 28.11: Kolun STL'leri `cad/stl/` (kaynak: Downloads\Robotics Hand_part1.zip, 13 parça). EEZYbotARM MK1 ile aynı tasarım:
+  vertical_drive_arm, link, horizontal_arm, triangular_link, basement, claw_support, right_finger referans STL'lerle
+  bayt boyutu birebir aynı; forward_drive_arm, left_finger, rotating_base farklı sürüm; drive_gear, base_support,
+  servo_plate ek parça. Delik merkezleri: horizontal_arm 35 + 80 = 115 mm, link 80 mm → elle ölçülen
+  R-5 35 / 5-7 80 / R-7 115 / 4-6 80 ile 0,03 mm içinde aynı. Kullanım: 5. adımda uzunlukları doğrulama, 12. adımda URDF mesh.
+  triangular_link delikleri 40,01 / 19,97 / 46,26 mm (ölçüm 3-5 40, 4-5 20, 3-4 47). vertical_drive_arm 34,99 mm.
+  forward_drive_arm (92,5 mm, kavisli): 13 mm'lik iki göbek deliği (14,8 mm arayla) + uçta 5,8 mm; ana kol 1-5 (77/83 mm)
+  eşleşmesi henüz çıkmadı → 5. adımda 3B kesitle incelenecek. Downloads'taki "part1 (1).zip" aynı içerik (part2 yok).
+- 29.11: Baskı dosyası `cad/baski_3mf/` (Downloads\c330a87b...3mf, Creality Print, 3 tabla, 150,6 g). 13 nesnenin 13'ü `cad/stl/` ile
+  boyut+hacim birebir aynı → basılan kol tam bu STL seti. Kaynak sayfa: crealitycloud.com "Robotics Hand" (model 96293894,
+  yükleyen user6153505740, lisans CC BY 4.0, sayfada EEZYbotARM atfı yok ama 7 dosya EEZYbotARM MK1 ile aynı).
+  Raporda iki kaynağa da atıf ver. Sette ayrı bir "ana kol" yok → ana kol büyük ihtimalle forward_drive_arm (5. adımda doğrula).

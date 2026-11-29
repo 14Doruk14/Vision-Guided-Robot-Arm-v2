@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<model unit="millimeter" xml:lang="en-US" xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02" xmlns:BambuStudio="http://schemas.bambulab.com/package/2021" xmlns:p="http://schemas.microsoft.com/3dmanufacturing/production/2015/06" requiredextensions="p">
+ <metadata name="Application">Creality_Print V6.3.0.5 Beta</metadata>
+ <metadata name="BambuStudio:3mfVersion">1</metadata>
+ <metadata name="Copyright"></metadata>
+ <metadata name="CreationDate">2026-02-22</metadata>
+ <metadata name="Description"></metadata>
+ <metadata name="Designer"></metadata>
+ <metadata name="DesignerCover"></metadata>
+ <metadata name="DesignerUserId"></metadata>
+ <metadata name="License"></metadata>
+ <metadata name="ModificationDate">2026-02-22</metadata>
+ <metadata name="Origin"></metadata>
+ <metadata name="Title"></metadata>
+ <resources>
+  <object id="2" p:UUID="00000001-61cb-4c03-9d28-80fed5dfa1dc" type="model">
+   <components>
+    <component p:path="/3D/Objects/object_1.model" objectid="1" p:UUID="00010000-b206-40ff-9872-83e8017abed1" transform="1 0 0 0 1 0 0 0 1 1.90734863e-06 0 0"/>
+   </components>
+  </object>
+  <object id="4" p:UUID="00000002-61cb-4c03-9d28-80fed5dfa1dc" type="model">
+   <components>
+    <component p:path="/3D/Objects/object_2.model" objectid="3" p:UUID="00020000-b206-40ff-9872-83e8017abed1" transform="1 0 0 0 1 0 0 0 1 0 3.81469727e-06 3.81469727e-06"/>
+   </components>
+  </object>
+  <object id="6" p:UUID="00000003-61cb-4c03-9d28-80fed5dfa1dc" type="model">
+   <components>
+    <component p:path="/3D/Objects/object_3.model" objectid="5" p:UUID="00030000-b206-40ff-9872-83e8017abed1" transform="1 0 0 0 1 0 0 0 1 0 9.53674316e-07 -3.81469727e-06"/>
+   </components>
+  </object>
+  <object id="8" p:UUID="00000004-61cb-4c03-9d28-80fed5dfa1dc" type="model">
+   <components>
+    <component p:path="/3D/Objects/object_4.model" objectid="7" p:UUID="00040000-b206-40ff-9872-83e8017abed1" transform="1 0 0 0 1 0 0 0 1 -9.53674316e-07 0 0"/>
+   </components>
+  </object>
+  <object id="10" p:UUID="00000005-61cb-4c03-9d28-80fed5dfa1dc" type="model">
+   <components>
+    <component p:path="/3D/Objects/object_5.model" objectid="9" p:UUID="00050000-b206-40ff-9872-83e8017abed1" transform="1 0 0 0 1 0 0 0 1 1.90734863e-06 2.38418579e-07 1.1920929e-07"/>
+   </components>
+  </object>
+  <object id="12" p:UUID="00000006-61cb-4c03-9d28-80fed5dfa1dc" type="model">
+   <components>
+    <component p:path="/3D/Objects/object_6.model" objectid="11" p:UUID="00060000-b206-40ff-9872-83e8017abed1" transform="1 0 0 0 1 0 0 0 1 1.90734863e-06 1.90734863e-06 0"/>
+   </components>
+  </object>
+  <object id="14" p:UUID="00000007-61cb-4c03-9d28-80fed5dfa1dc" type="model">
+   <components>
+    <component p:path="/3D/Objects/object_7.model" objectid="13" p:UUID="00070000-b206-40ff-9872-83e8017abed1" transform="1 0 0 0 1 0 0 0 1 1.90734863e-06 0 2.38418579e-07"/>
+   </components>
+  </object>
+  <object id="16" p:UUID="00000008-61cb-4c03-9d28-80fed5dfa1dc" type="model">
+   <components>
+    <component p:path="/3D/Objects/object_8.model" objectid="15" p:UUID="00080000-b206-40ff-9872-83e8017abed1" transform="1 0 0 0 1 0 0 0 1 0 0 0"/>
+   </components>
+  </object>
+  <object id="18" p:UUID="00000009-61cb-4c03-9d28-80fed5dfa1dc" type="model">
+   <components>
+    <component p:path="/3D/Objects/object_9.model" objectid="17" p:UUID="00090000-b206-40ff-9872-83e8017abed1" transform="1 0 0 0 1 0 0 0 1 9.53674316e-07 0 9.53674316e-07"/>
+   </components>
+  </object>
+  <object id="20" p:UUID="0000000a-61cb-4c03-9d28-80fed5dfa1dc" type="model">
+   <components>
+    <component p:path="/3D/Objects/object_10.model" objectid="19" p:UUID="000a0000-b206-40ff-9872-83e8017abed1" transform="1 0 0 0 1 0 0 0 1 0 0 0"/>
+   </components>
+  </object>
+  <object id="22" p:UUID="0000000b-61cb-4c03-9d28-80fed5dfa1dc" type="model">
+   <components>
+    <component p:path="/3D/Objects/object_11.model" objectid="21" p:UUID="000b0000-b206-40ff-9872-83e8017abed1" transform="1 0 0 0 1 0 0 0 1 0 -2.38418579e-07 0"/>
+   </components>
+  </object>
+  <object id="24" p:UUID="0000000c-61cb-4c03-9d28-80fed5dfa1dc" type="model">
+   <components>
+    <component p:path="/3D/Objects/object_12.model" objectid="23" p:UUID="000c0000-b206-40ff-9872-83e8017abed1" transform="1 0 0 0 1 0 0 0 1 4.76837158e-07 4.76837158e-07 0"/>
+   </components>
+  </object>
+  <object id="26" p:UUID="0000000d-61cb-4c03-9d28-80fed5dfa1dc" type="model">
+   <components>
+    <component p:path="/3D/Objects/object_13.model" objectid="25" p:UUID="000d0000-b206-40ff-9872-83e8017abed1" transform="1 0 0 0 1 0 0 0 1 0 0 0"/>
+   </components>
+  </object>
+ </resources>
+ <build p:UUID="2c7c17d8-22b5-4d84-8835-1976022ea369">
+  <item objectid="2" p:UUID="00000002-b1ec-4553-aec9-835e5b724bb4" transform="1 0 0 0 1 0 0 0 1 131.075243 55.00017 4" printable="1"/>
+  <item objectid="4" p:UUID="00000004-b1ec-4553-aec9-835e5b724bb4" transform="0.99999176 -0.0028706112 0.00287062323 -0.0028706112 8.31180392e-06 0.99999588 -0.00287062323 -0.99999588 7.13267593e-08 186.627764 -170.672948 6.97887646" printable="1"/>
+  <item objectid="6" p:UUID="00000006-b1ec-4553-aec9-835e5b724bb4" transform="1 0 0 0 2.22044605e-16 1 0 -1 2.22044605e-16 396.832521 121.063265 28.5649996" printable="1"/>
+  <item objectid="8" p:UUID="00000008-b1ec-4553-aec9-835e5b724bb4" transform="1 0 0 0 1 0 0 0 1 172.588651 -272.999995 1.25" printable="1"/>
+  <item objectid="10" p:UUID="0000000a-b1ec-4553-aec9-835e5b724bb4" transform="1 0 0 0 1 0 0 0 1 499.999998 51.630913 2.49999988" printable="1"/>
+  <item objectid="12" p:UUID="0000000c-b1ec-4553-aec9-835e5b724bb4" transform="1 0 0 0 1 0 0 0 1 498.658151 190.2716 15.5" printable="1"/>
+  <item objectid="14" p:UUID="0000000e-b1ec-4553-aec9-835e5b724bb4" transform="1 0 1.51378089e-07 0 1 0 -1.51378089e-07 0 1 187.771025 -92.500005 7.49891796" printable="1"/>
+  <item objectid="16" p:UUID="00000010-b1ec-4553-aec9-835e5b724bb4" transform="1 -6.29808025e-15 4.24952418e-07 -6.400622e-15 1 3.00785887e-08 -4.24952418e-07 -3.00785886e-08 1 101.088645 -188.134575 14.6148913" printable="1"/>
+  <item objectid="18" p:UUID="00000012-b1ec-4553-aec9-835e5b724bb4" transform="1 0 0 0 1 0 0 0 1 374.31631 221.5 19.114398" printable="1"/>
+  <item objectid="20" p:UUID="00000014-b1ec-4553-aec9-835e5b724bb4" transform="1 0 0 0 1 0 0 0 1 59.480302 -106.243667 4.5" printable="1"/>
+  <item objectid="22" p:UUID="00000016-b1ec-4553-aec9-835e5b724bb4" transform="1 0 0 0 1 0 0 0 1 82.34174 -279.505772 3.75" printable="1"/>
+  <item objectid="24" p:UUID="00000018-b1ec-4553-aec9-835e5b724bb4" transform="1 0 0 0 1 0 0 0 1 348.315637 36 2.5" printable="1"/>
+  <item objectid="26" p:UUID="0000001a-b1ec-4553-aec9-835e5b724bb4" transform="1 0 0 0 2.22044605e-16 -1 0 1 2.22044605e-16 130 162.500045 17.5" printable="1"/>
+ </build>
+</model>

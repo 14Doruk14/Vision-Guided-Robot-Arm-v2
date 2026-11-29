@@ -21,9 +21,11 @@
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
-#include "pca9685.h"
+#include "servo_pwm.h"
 #include "kol.h"
 #include <string.h>
+#include <stdlib.h>
+#include <stdio.h>
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -33,6 +35,7 @@
 
 /* Private define ------------------------------------------------------------*/
 /* USER CODE BEGIN PD */
+#define RX_BOYUT 64
 /* USER CODE END PD */
 
 /* Private macro -------------------------------------------------------------*/
@@ -43,12 +46,17 @@
 /* Private variables ---------------------------------------------------------*/
 I2C_HandleTypeDef hi2c1;
 
+TIM_HandleTypeDef htim1;
+
 UART_HandleTypeDef huart2;
 DMA_HandleTypeDef hdma_usart2_rx;
 
 /* USER CODE BEGIN PV */
-static const float EV[EKLEM_SAYISI]      = {  90.0f,  90.0f,  75.0f,  20.0f };
-
+static const float EV[EKLEM_SAYISI]      = {  90.0f,  90.0f,  75.0f,  65.0f };
+static uint8_t rx_tampon[RX_BOYUT];          /* DMA buraya yazar */
+static char satir[RX_BOYUT + 1];             /* ana döngünün işleyeceği kopya (+1: sondaki '\0') */
+static volatile uint16_t satir_uzunluk = 0;
+static volatile uint8_t satir_hazir = 0;     /* 1 = işlenmeyi bekleyen satır var */
 /* USER CODE END PV */
 
 /* Private function prototypes -----------------------------------------------*/
@@ -57,12 +65,64 @@ static void MX_GPIO_Init(void);
 static void MX_DMA_Init(void);
 static void MX_I2C1_Init(void);
 static void MX_USART2_UART_Init(void);
+static void MX_TIM1_Init(void);
 /* USER CODE BEGIN PFP */
 
 /* USER CODE END PFP */
 
 /* Private user code ---------------------------------------------------------*/
 /* USER CODE BEGIN 0 */
+static void cevap_yaz(const char *s)
+{
+  HAL_UART_Transmit(&huart2, (const uint8_t *)s, strlen(s), 100);
+}
+
+/* "M,a,b,c,d" veya "M,a,b,c,d,ms" → aci[] ve sure_ms. Başarılıysa 1, hatalıysa 0. */
+static int m_ayristir(const char *p, float aci[EKLEM_SAYISI], uint16_t *sure_ms)
+{
+  char *son;
+
+  if (*p != 'M') return 0;
+  p++;                                    /* 'M'yi geç */
+
+  for (int i = 0; i < EKLEM_SAYISI; i++)
+  {
+    if (*p != ',') return 0;
+    p++;                                  /* virgülü geç */
+    aci[i] = strtof(p, &son);
+    if (son == p) return 0;               /* burada sayı yoktu */
+    p = son;                              /* parmağı sayının sonuna taşı */
+  }
+
+  *sure_ms = 1000;                        /* süre yazılmadıysa 1 saniye */
+  if (*p == ',')
+  {
+    p++;
+    long ms = strtol(p, &son, 10);
+    if (son == p || ms < 0 || ms > 60000) return 0;
+    *sure_ms = (uint16_t)ms;
+    p = son;
+  }
+
+  return (*p == '\0');                    /* sonda fazladan bir şey kalmamalı */
+}
+
+void HAL_UARTEx_RxEventCallback(UART_HandleTypeDef *huart, uint16_t Size)
+{
+  if (huart->Instance != USART2)
+    return;
+
+  if (!satir_hazir)                          /* önceki satır işlenmediyse üzerine yazma */
+  {
+    memcpy(satir, rx_tampon, Size);
+    satir[Size] = '\0';
+    satir_uzunluk = Size;
+    satir_hazir = 1;
+  }
+  HAL_UARTEx_ReceiveToIdle_DMA(&huart2, rx_tampon, RX_BOYUT);
+  __HAL_DMA_DISABLE_IT(&hdma_usart2_rx, DMA_IT_HT);
+}
+
 
 /* USER CODE END 0 */
 
@@ -98,9 +158,10 @@ int main(void)
   MX_DMA_Init();
   MX_I2C1_Init();
   MX_USART2_UART_Init();
+  MX_TIM1_Init();
   /* USER CODE BEGIN 2 */
 
-  if (pca_baslat(&hi2c1) == HAL_OK)
+  if (servo_baslat(&htim1) == HAL_OK)
       HAL_GPIO_WritePin(LD4_GPIO_Port, LD4_Pin, GPIO_PIN_SET);   /* yeşil */
     else
       HAL_GPIO_WritePin(LD5_GPIO_Port, LD5_Pin, GPIO_PIN_SET);   /* kırmızı */
@@ -111,6 +172,9 @@ int main(void)
 
     const char hazir[] = "READY\n";
     HAL_UART_Transmit(&huart2, (const uint8_t *)hazir, sizeof(hazir) - 1, 100);
+
+    HAL_UARTEx_ReceiveToIdle_DMA(&huart2, rx_tampon, RX_BOYUT);
+    __HAL_DMA_DISABLE_IT(&hdma_usart2_rx, DMA_IT_HT);
   /* USER CODE END 2 */
 
   /* Infinite loop */
@@ -120,17 +184,65 @@ int main(void)
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
-	  uint8_t bayt;
-	  if (HAL_UART_Receive(&huart2, &bayt, 1, 10) == HAL_OK)
-	  {
-		  HAL_GPIO_TogglePin(LD6_GPIO_Port, LD6_Pin);   /* mavi: bayt geldi */
-	      if (bayt == 'P')
-	      {
-	    	  const char cevap[] = "PONG\n";
-	    	  HAL_UART_Transmit(&huart2, (const uint8_t *)cevap, sizeof(cevap) - 1, 100);
-	      }
-	  }
-  }
+      if (satir_hazir)
+      {
+              HAL_GPIO_TogglePin(LD6_GPIO_Port, LD6_Pin);   /* mavi: satır geldi */
+
+              /* sondaki '\n' ve '\r' karakterlerini sil */
+              while (satir_uzunluk > 0 &&
+                     (satir[satir_uzunluk - 1] == '\n' || satir[satir_uzunluk - 1] == '\r'))
+              {
+                      satir_uzunluk--;
+                      satir[satir_uzunluk] = '\0';
+              }
+
+              if (strcmp(satir, "P") == 0)
+              {
+                      cevap_yaz("PONG\n");
+              }
+              else if (strcmp(satir, "H") == 0)
+              {
+            	  if (kol_git(EV, 2000) != HAL_OK)
+            		  cevap_yaz("ERR,RANGE\n");
+                  else
+                      cevap_yaz("OK\n");
+              }
+              else if (strcmp(satir, "S") == 0)
+              {
+                  float a[EKLEM_SAYISI];
+                  char cevap[40];
+
+                  kol_simdiki(a);
+                  snprintf(cevap, sizeof(cevap), "S,%d,%d,%d,%d\n",
+                  (int)(a[0] + 0.5f), (int)(a[1] + 0.5f),
+                  (int)(a[2] + 0.5f), (int)(a[3] + 0.5f));
+                  cevap_yaz(cevap);
+              }
+              else if (strcmp(satir, "X") == 0)
+              {
+                  kol_birak();
+                  cevap_yaz("OK\n");
+              }
+              else if (satir[0] == 'M')
+              {
+                      float hedef[EKLEM_SAYISI];
+                      uint16_t sure;
+
+                      if (!m_ayristir(satir, hedef, &sure))
+                              cevap_yaz("ERR,FORMAT\n");
+                      else if (kol_git(hedef, sure) != HAL_OK)
+                              cevap_yaz("ERR,RANGE\n");
+                      else
+                              cevap_yaz("OK\n");
+              }
+              else
+              {
+                      cevap_yaz("ERR,UNKNOWN\n");
+              }
+
+              satir_hazir = 0;   /* masayı boşalt: callback yeni satır koyabilir */
+      }
+}
   /* USER CODE END 3 */
 }
 
@@ -210,6 +322,93 @@ static void MX_I2C1_Init(void)
   /* USER CODE BEGIN I2C1_Init 2 */
 
   /* USER CODE END I2C1_Init 2 */
+
+}
+
+/**
+  * @brief TIM1 Initialization Function
+  * @param None
+  * @retval None
+  */
+static void MX_TIM1_Init(void)
+{
+
+  /* USER CODE BEGIN TIM1_Init 0 */
+
+  /* USER CODE END TIM1_Init 0 */
+
+  TIM_ClockConfigTypeDef sClockSourceConfig = {0};
+  TIM_MasterConfigTypeDef sMasterConfig = {0};
+  TIM_OC_InitTypeDef sConfigOC = {0};
+  TIM_BreakDeadTimeConfigTypeDef sBreakDeadTimeConfig = {0};
+
+  /* USER CODE BEGIN TIM1_Init 1 */
+
+  /* USER CODE END TIM1_Init 1 */
+  htim1.Instance = TIM1;
+  htim1.Init.Prescaler = 167;
+  htim1.Init.CounterMode = TIM_COUNTERMODE_UP;
+  htim1.Init.Period = 19999;
+  htim1.Init.ClockDivision = TIM_CLOCKDIVISION_DIV1;
+  htim1.Init.RepetitionCounter = 0;
+  htim1.Init.AutoReloadPreload = TIM_AUTORELOAD_PRELOAD_DISABLE;
+  if (HAL_TIM_Base_Init(&htim1) != HAL_OK)
+  {
+    Error_Handler();
+  }
+  sClockSourceConfig.ClockSource = TIM_CLOCKSOURCE_INTERNAL;
+  if (HAL_TIM_ConfigClockSource(&htim1, &sClockSourceConfig) != HAL_OK)
+  {
+    Error_Handler();
+  }
+  if (HAL_TIM_PWM_Init(&htim1) != HAL_OK)
+  {
+    Error_Handler();
+  }
+  sMasterConfig.MasterOutputTrigger = TIM_TRGO_RESET;
+  sMasterConfig.MasterSlaveMode = TIM_MASTERSLAVEMODE_DISABLE;
+  if (HAL_TIMEx_MasterConfigSynchronization(&htim1, &sMasterConfig) != HAL_OK)
+  {
+    Error_Handler();
+  }
+  sConfigOC.OCMode = TIM_OCMODE_PWM1;
+  sConfigOC.Pulse = 0;
+  sConfigOC.OCPolarity = TIM_OCPOLARITY_HIGH;
+  sConfigOC.OCNPolarity = TIM_OCNPOLARITY_HIGH;
+  sConfigOC.OCFastMode = TIM_OCFAST_DISABLE;
+  sConfigOC.OCIdleState = TIM_OCIDLESTATE_RESET;
+  sConfigOC.OCNIdleState = TIM_OCNIDLESTATE_RESET;
+  if (HAL_TIM_PWM_ConfigChannel(&htim1, &sConfigOC, TIM_CHANNEL_1) != HAL_OK)
+  {
+    Error_Handler();
+  }
+  if (HAL_TIM_PWM_ConfigChannel(&htim1, &sConfigOC, TIM_CHANNEL_2) != HAL_OK)
+  {
+    Error_Handler();
+  }
+  if (HAL_TIM_PWM_ConfigChannel(&htim1, &sConfigOC, TIM_CHANNEL_3) != HAL_OK)
+  {
+    Error_Handler();
+  }
+  if (HAL_TIM_PWM_ConfigChannel(&htim1, &sConfigOC, TIM_CHANNEL_4) != HAL_OK)
+  {
+    Error_Handler();
+  }
+  sBreakDeadTimeConfig.OffStateRunMode = TIM_OSSR_DISABLE;
+  sBreakDeadTimeConfig.OffStateIDLEMode = TIM_OSSI_DISABLE;
+  sBreakDeadTimeConfig.LockLevel = TIM_LOCKLEVEL_OFF;
+  sBreakDeadTimeConfig.DeadTime = 0;
+  sBreakDeadTimeConfig.BreakState = TIM_BREAK_DISABLE;
+  sBreakDeadTimeConfig.BreakPolarity = TIM_BREAKPOLARITY_HIGH;
+  sBreakDeadTimeConfig.AutomaticOutput = TIM_AUTOMATICOUTPUT_DISABLE;
+  if (HAL_TIMEx_ConfigBreakDeadTime(&htim1, &sBreakDeadTimeConfig) != HAL_OK)
+  {
+    Error_Handler();
+  }
+  /* USER CODE BEGIN TIM1_Init 2 */
+
+  /* USER CODE END TIM1_Init 2 */
+  HAL_TIM_MspPostInit(&htim1);
 
 }
 

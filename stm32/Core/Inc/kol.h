@@ -21,4 +21,7 @@ HAL_StatusTypeDef kol_aci_yaz(uint8_t eklem, float aci);
 HAL_StatusTypeDef kol_baslat(const float ev[EKLEM_SAYISI]);
 HAL_StatusTypeDef kol_git(const float hedef[EKLEM_SAYISI], uint16_t sure_ms);
 
+void kol_simdiki(float aci[EKLEM_SAYISI]);
+void kol_birak(void);
+
 #endif /* INC_KOL_H_ */

@@ -6,15 +6,16 @@
  */
 
 #include "kol.h"
-#include "pca9685.h"
+#include "servo_pwm.h"
 
-#define DARBE_0     102      /* 0°   = 0,5 ms */
-#define DARBE_180   512      /* 180° = 2,5 ms */
+#define DARBE_0     500      /* 0°   = 0,5 ms */
+#define DARBE_180   2500     /* 180° = 2,5 ms */
 
 /*                                    TABAN   OMUZ  DIRSEK  KISKAC */
-static const float ACI_MIN[EKLEM_SAYISI] = {   5.0f,  50.0f,  55.0f,   0.0f };
-static const float ACI_MAX[EKLEM_SAYISI] = { 175.0f, 145.0f, 110.0f, 135.0f };
+static const float ACI_MIN[EKLEM_SAYISI] = {   5.0f,  50.0f,  55.0f,  25.0f };
+static const float ACI_MAX[EKLEM_SAYISI] = { 175.0f, 145.0f, 110.0f,  85.0f };
 
+static const uint8_t KANAL[EKLEM_SAYISI] = { 0, 1, 2, 3 };   /* eklem → TIM1 kanalı (CH1..CH4) */
 static float simdiki[EKLEM_SAYISI];      /* son gönderilen açılar = kolun yeri */
 static uint8_t baslatildi = 0;           /* kol_baslat çağrıldı mı? */
 
@@ -32,7 +33,7 @@ HAL_StatusTypeDef kol_aci_yaz(uint8_t eklem, float aci)
   if (!aci_gecerli(eklem, aci)) return HAL_ERROR;
 
   darbe = (uint16_t)(DARBE_0 + aci * (DARBE_180 - DARBE_0) / 180.0f + 0.5f);
-  durum = pca_kanal_yaz(eklem, 0, darbe);
+  durum = servo_yaz(KANAL[eklem], darbe);
   if (durum == HAL_OK) simdiki[eklem] = aci;     /* gerçekten gönderildiyse hatırla */
   return durum;
 }
@@ -76,4 +77,15 @@ HAL_StatusTypeDef kol_git(const float hedef[EKLEM_SAYISI], uint16_t sure_ms)
     HAL_Delay(ADIM_MS);
   }
   return HAL_OK;
+}
+
+void kol_simdiki(float aci[EKLEM_SAYISI])
+{
+  for (uint8_t i = 0; i < EKLEM_SAYISI; i++)
+    aci[i] = simdiki[i];
+}
+
+void kol_birak(void)
+{
+  servo_birak();
 }
