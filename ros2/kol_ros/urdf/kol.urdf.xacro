@@ -1,0 +1,80 @@
+<?xml version="1.0"?>
+<robot name="robot_kol_2" xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <!-- Bir çubuk: eklemi ebeveynde (x, y, z)'de, y ekseni etrafında döner; çubuk kendi +x'i boyunca uzanır -->
+  <xacro:macro name="cubuk" params="ad ebeveyn x y z uzunluk renk bas:=0 stl:='' stl_xyz:='0 0 0' stl_rpy:='0 0 0'">
+    <joint name="${ad}_eklem" type="revolute">
+      <parent link="${ebeveyn}"/>
+      <child link="${ad}"/>
+      <origin xyz="${x} ${y} ${z}"/>
+      <axis xyz="0 -1 0"/>
+      <limit lower="-6.3" upper="6.3" effort="1" velocity="1"/>
+    </joint>
+    <link name="${ad}">
+      <visual>
+        <xacro:if value="${stl == ''}">
+          <origin xyz="${(bas + uzunluk) / 2} 0 0" rpy="0 ${pi / 2} 0"/>
+          <geometry><cylinder radius="0.004" length="${uzunluk - bas}"/></geometry>
+        </xacro:if>
+        <xacro:unless value="${stl == ''}">
+          <origin xyz="${stl_xyz}" rpy="${stl_rpy}"/>
+          <geometry><mesh filename="package://kol_ros/meshes/${stl}.stl" scale="0.001 0.001 0.001"/></geometry>
+        </xacro:unless>
+        <material name="${renk}"/>
+      </visual>
+    </link>
+  </xacro:macro>
+
+  <material name="kirmizi"><color rgba="0.9 0.1 0.1 1"/></material>
+  <material name="mavi"><color rgba="0.1 0.2 0.9 1"/></material>
+  <material name="yesil"><color rgba="0.1 0.7 0.1 1"/></material>
+  <material name="gri"><color rgba="0.5 0.5 0.5 1"/></material>
+  <material name="turuncu"><color rgba="1.0 0.6 0.0 1"/></material>
+  <material name="mor"><color rgba="0.6 0.1 0.7 1"/></material>
+  <material name="beyaz"><color rgba="0.9 0.9 0.9 1"/></material>
+
+  <link name="base_link">
+    <visual>
+      <origin xyz="0 0 0.015"/>
+      <geometry><cylinder radius="0.045" length="0.03"/></geometry>
+      <material name="beyaz"/>
+    </visual>
+  </link>
+
+  <link name="donen_taban">
+    <visual>
+      <origin xyz="0 0 0.045"/>
+      <geometry><box size="0.06 0.07 0.03"/></geometry>
+      <material name="beyaz"/>
+    </visual>
+  </link>
+  <joint name="taban_eklem" type="revolute">
+    <parent link="base_link"/>
+    <child link="donen_taban"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="-1.6" upper="1.6" effort="1" velocity="1"/>
+  </joint>
+
+  <xacro:cubuk ad="ust_kol" ebeveyn="donen_taban" x="0" y="0.02" z="0.061" uzunluk="0.080" renk="kirmizi"
+               stl="forward_drive_arm" stl_xyz="-0.00732 -0.01467 -0.00780" stl_rpy="0 -0.0312 0"/>
+  <xacro:cubuk ad="tahrik_kolu" ebeveyn="donen_taban" x="0" y="-0.03" z="0.061" uzunluk="0.035" renk="yesil"
+               stl="vertical_drive_arm" stl_xyz="0.04005 -0.00379 -0.00656" stl_rpy="1.5708 0 3.1416"/>
+  <xacro:cubuk ad="tahrik_cubugu" ebeveyn="tahrik_kolu" x="0.035" y="0" z="0" uzunluk="0.080" renk="gri"
+               stl="link" stl_xyz="-0.00686 -0.00252 0.00606" stl_rpy="-1.5708 0 0"/>
+  <xacro:cubuk ad="on_kol" ebeveyn="ust_kol" x="0.080" y="-0.05" z="0" uzunluk="0.080" bas="-0.035" renk="mavi"
+               stl="horizontal_arm" stl_xyz="-0.04258 -0.00404 0.00758" stl_rpy="-1.5708 0 0"/>
+  <xacro:cubuk ad="pasif_cubuk" ebeveyn="donen_taban" x="-0.0361" y="0.035" z="0.07823" uzunluk="0.085" renk="gri"/>
+  <xacro:cubuk ad="ucgen" ebeveyn="ust_kol" x="0.080" y="0.015" z="0" uzunluk="0.040" renk="turuncu"
+               stl="triangular_link" stl_xyz="0.04848 -0.00490 -0.00286" stl_rpy="-0.4453 0 1.5708"/>
+  <xacro:cubuk ad="ust_cubuk" ebeveyn="ucgen" x="-0.00261" y="0" z="-0.01983" uzunluk="0.080" renk="gri"
+               stl="link" stl_xyz="-0.00686 -0.00252 0.00606" stl_rpy="-1.5708 0 0"/>
+  <xacro:cubuk ad="tabla" ebeveyn="on_kol" x="0.080" y="0" z="0" uzunluk="0.023" renk="mor"
+               stl="claw_support" stl_xyz="-0.01613 -0.01263 -0.00248" stl_rpy="0 1.0380 0"/>
+
+  <link name="kiskac_ucu"/>
+  <joint name="kiskac_ucu_eklem" type="fixed">
+    <parent link="tabla"/>
+    <child link="kiskac_ucu"/>
+    <origin xyz="-0.00777 0 -0.0597"/>
+  </joint>
+</robot>

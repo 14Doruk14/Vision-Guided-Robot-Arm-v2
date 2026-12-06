@@ -19,7 +19,10 @@ Camera ──► Raspberry Pi 5 (Python) ──UART──► STM32F407 (C) ─�
 - `stm32/` – STM32CubeIDE project
   - `Core/Src/pca9685.c` – PCA9685 driver (init, channel write, error checks)
   - `Core/Src/kol.c` – joint layer: degrees → pulse, joint limits, synchronized smoothstep ramp
-- `pi/` – Raspberry Pi side (coming)
+- `pi/` – Raspberry Pi / PC side (Python)
+  - `kinematik.py` – arm geometry, forward kinematics (`ileri`), gripper point (`tutma_noktasi`), inverse kinematics (`ters`). Pure functions: numbers in, numbers out
+  - `adim5_cizim.py` – interactive drawing of the arm with two sliders
+  - `adim5_harita.py` – map of valid joint-angle pairs and the gripper's reachable area
 - `YOL_HARITASI.md` – roadmap and progress (Turkish)
 - `kol_eklemleri.png` – which servo moves which part of the arm
 
@@ -27,4 +30,18 @@ Camera ──► Raspberry Pi 5 (Python) ──UART──► STM32F407 (C) ─�
 - [x] Step 1: single servo over I2C
 - [x] Step 2: four servos, joint limits, smooth synchronized motion
 - [ ] Step 3: UART commands between Pi and STM32
-- [ ] Steps 4–13: keyboard control, kinematics, calibration, IK, camera, detection, task, ROS 2, RL
+- [ ] Step 3d / 4: Pi-side serial class, keyboard control
+- [x] Step 5: forward kinematics. The drive linkage (35/80/35/80 mm) is a parallelogram, so the forearm stays parallel to the short drive crank; the passive chain that levels the gripper is solved with circle intersections. 86 % of the scanned angle pairs are assemblable; the only limit is the upper arm beyond 133°.
+- [x] Step 7a: planar inverse kinematics. Closed-form two-link solution as the first guess, then Newton iterations with a numerical Jacobian (about 3 iterations, 0.01 mm). Round trip succeeds for 2999 of 3000 random poses.
+- [x] Step 7b: 3D inverse kinematics. Base angle = atan2(y, x), then the planar solver at distance √(x²+y²). Round trip 2000/2000.
+- [x] Step 12b (part): ROS 2 package `ros2/kol_ros`. URDF (xacro) of the arm with the closed loops cut at points 3, R and 6; the `eklem_yayinci` node turns 3 servo angles into all 9 joint angles with `ileri()`, so RViz shows the passive chain correctly (gripper tip TF matches the kinematics within 0.03 mm). One launch opens RViz and rqt sliders limited to the model's angle ranges:
+  ```bash
+  ros2 launch kol_ros kol_rviz.launch.py
+  ```
+- [x] Step 3d / 12a (simulated): `pi/kol_seri.py` talks to the STM32 over UART (`Kol.git`, `durum`, `eve`, `birak`, errors as `KolHatasi`); `pi/sahte_stm32.py` emulates the board on a Linux pty with the same commands, limits and timing. ROS 2 node `kol_surucu` takes `/kol/hedef` (model angles), converts them with `pi/servo_esleme.py` (assumed mapping until calibration), sends them from a worker thread and publishes `/joint_states` during the move by reproducing the STM32's smoothstep ramp. Tested end to end with the fake board:
+  ```bash
+  ros2 launch kol_ros kol_surucu.launch.py            # fake STM32
+  ros2 launch kol_ros kol_surucu.launch.py sahte:=false port:=/dev/ttyAMA0   # real arm
+  ros2 topic pub --once /kol/hedef std_msgs/msg/Float64MultiArray "{data: [40.0, 70.0, 160.0, 50.0]}"
+  ```
+- [ ] Next (simulation first, while away from the hardware): URDF + RViz, driver node with a fake STM32, Gazebo scene with chessboard and camera, detection, full pick-and-place in simulation; then calibration and tests on the real arm

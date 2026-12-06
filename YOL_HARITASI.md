@@ -32,7 +32,7 @@ Durum işaretleri: ✅ bitti · 👉 şu an · ⬜ sırada
 - ✅ **3a** USART2 (PA2 TX / PA3 RX, 115200), ilk cevap: `PONG` (28.11: Pi /dev/ttyAMA0 ↔ PA2/PA3, PONG geldi)
 - ✅ **3b** Satır okuma (DMA) (28.11: ReceiveToIdle_DMA + HT kapalı, satir_hazir bayrağı, P→PONG, diğer→?satır)
 - ✅ **3c** Komutlar: `M,taban,omuz,dirsek,kiskac[,ms]` · `H` · `S` · `X` + hata cevapları (29.11: M→OK/ERR,FORMAT/RANGE, H eve 2 s, S→`S,a,b,c,d` tam sayı, X→PWM 0 servo gevşer, bilinmeyen→ERR,UNKNOWN)
-- 👉 **3d** Pi tarafı: `kol_seri.py` (Python, pyserial)
+- 🟡 **3d** Pi tarafı: `kol_seri.py` (Python, pyserial): `Kol` sınıfı (komut/ping/git/eve/durum/birak, `KolHatasi`), `sahte_stm32.py` (pty, `/tmp/sahte_stm32`) ile bütün komutlar ve hatalar denendi (06.12). Kalan 🏠: gerçek kartla `/dev/ttyAMA0`
 
 ---
 
@@ -43,10 +43,10 @@ Durum işaretleri: ✅ bitti · 👉 şu an · ⬜ sırada
 - ⬜ **4b** Duruş kaydetme (sonraki ölçümler için araç)
 
 ### 5. Geometri + ileri kinematik (PC'de de çalışır)
-- ⬜ **5a** Kolun ölçüleri, kağıt üzerinde çizim
-- ⬜ **5b** Paralel çubuklu mekanizma: açılardan tüm noktalar
-- ⬜ **5c** Uç noktası + kıskaç tutma noktası
-- ⬜ **5d** Çizimle doğrulama, geçersiz ("kapanmayan") bölgeler
+- ✅ **5a** Kolun ölçüleri (05.12: STL delik ölçümü + easyEEZYbotARM Mk1 ile doğrulandı; eski 1-5 = 77 ve 1-V = 40 YANLIŞ → **80** ve **35**; evde ölç: 1-5, 2-3, 6-7, P1 yüksekliği, P2 yeri)
+- ✅ **5b** `ileri(ust, tahrik)`: 1-V-R-5 **paralelkenar** (35/80/35/80) → ön kol tahrik koluna paralel, R ve 7 doğrudan; pasif zincir 3, 4, 6 `_cember` ile (05.12, 11 çubuk 1e-14 hatayla tutuyor)
+- ✅ **5c** `tabla_egimi(p)`, `tutma_noktasi(ust, tahrik)` → kapalı kıskaç M (7'den 47,5 ileri, 37 aşağı, tabla eğimiyle döndürülür; "tabla yatay" 7→6 = 59,5° VARSAYIM, açıklık etkisi 6b'de) (05.12)
+- ✅ **5d** `adim5_cizim.py` (kaydırıcılı canlı çizim), `adim5_harita.py`: 14.641 duruşun %86'sı kurulabiliyor; geçersizlik YALNIZ üst kol > 133° (tahrikten bağımsız, paralelkenar sayesinde); M çalışma alanı hilal (05.12)
 
 ### 6. Kalibrasyon
 - ⬜ **6a** Servo açısı ↔ model açısı eşlemesi
@@ -54,8 +54,8 @@ Durum işaretleri: ✅ bitti · 👉 şu an · ⬜ sırada
 - ⬜ **6c** Taban sıfırı, tabla eğimi
 
 ### 7. Ters kinematik
-- ⬜ **7a** "Şu noktaya hangi açılarla?" (x, z düzleminde)
-- ⬜ **7b** Taban açısı ile 3B (x, y, z)
+- ✅ **7a** `ters(x, z)`: `_iki_cubuk` kapalı formül (dirsek yukarıda) kaba tahmin + Newton (sayısal Jakobiyen, Cramer, adım ≤ 10°), ort. 3 tur, 0,01 mm; `aci_gecerli` (üst 30–133, tahrik 90–270, KABA → 6a). Gidiş-dönüş 2999/3000. Masada z = 20 mm'de x 50–181 (06.12)
+- ✅ **7b** `ters_3b(x, y, z)`: taban = atan2(y, x), r = √(x²+y²), sonra `ters(r, z)`; `tutma_noktasi_3b` sağlaması; `TABAN_ARALIK` −90..+90 (KABA → 6c). Gidiş-dönüş 2000/2000 (06.12)
 - ⬜ **7c** Ulaşılabilirlik, geçersiz bölgeden kaçınma, gerçek kolda test
 
 Kural (5 ve 7): fonksiyonlar sadece sayı alır, sayı döndürür (ekran, seri port, kamera yok).
@@ -84,9 +84,16 @@ Böylece hem düz program hem ROS düğümü hem RL simülasyonu aynı kodu kull
 ## Ek katmanlar
 
 ### 12. ROS 2 (Pi'de Docker / PC)
-- ⬜ **12a** Kol sürücü düğümü: komut → UART, servo açıları → **tüm** `/joint_states`
+- 🟡 **12a** Kol sürücü düğümü: komut → UART, servo açıları → **tüm** `/joint_states`
+  (06.12: `kol_surucu`: `/kol/hedef` [taban, üst, tahrik, kıskaç] model ° → kuyruk → ayrı iş parçacığında `Kol.git`; hareket sırasında smoothstep tahmini ile 20 Hz `/joint_states`; ERR'de `S` ile senkron. `pi/servo_esleme.py` servo ↔ model VARSAYIM → 6a. `kol_surucu.launch.py sahte:=true` sahte STM32 + RViz ile çalıştı. Kalan 🏠: `sahte:=false port:=/dev/ttyAMA0`)
   (pasif çubuk açıları bizim ileri kinematikten; URDF'te mimic yok, kapalı zinciri biz çözüyoruz)
-- ⬜ **12b** URDF + RViz: gerçek kolla birebir hareket eden model, bulunan nesneler işaretçi olarak
+- 🟡 **12b** URDF + RViz: gerçek kolla birebir hareket eden model, bulunan nesneler işaretçi olarak
+  - ✅ 12b-1 paket `ros2/kol_ros` (ament_python, `~/ros2_ws/src`'ye symlink)
+  - ✅ 12b-2 `urdf/kol.urdf.xacro`: `cubuk` makrosu, 8 çubuk + `kiskac_ucu`; kapalı döngüler 3, R, 6'da kesik. URDF ↔ `ileri()` en fazla 0.027 mm
+  - ✅ 12b-3 `eklem_yayinci`: 3 açı → `ileri()` → 9 eklem → `/joint_states` 20 Hz; kurulamayan duruş yayınlanmaz; `SignalHandlerOptions.NO` ile temiz kapanış
+  - ✅ 12b-4 `launch/kol_rviz.launch.py` (robot_state_publisher + eklem_yayinci + RViz + rqt_reconfigure), `rviz/kol.rviz`; açı parametreleri `kinematik.py` sınırlarıyla → rqt kaydırıcıları. TF kıskaç ucu = `ileri()` M (06.12)
+  - ⬜ 12b-5 çubuklar yerine STL parçalar
+  - ⬜ bulunan nesneler işaretçi olarak (10'dan sonra)
 - ⬜ **12c** IK servisi (adım 7 modülünü içe aktarır) + kamera ve tespit düğümleri, TF ağacı
 - ⬜ **12d** `al_birak` action sunucusu, launch dosyası, rosbag ile kayıt
 
@@ -112,6 +119,23 @@ Kaynak önce dağınık (birbirine değmeyen), sonra 3'er katlı kuleler (kat sa
 - ⬜ **14e** Ölçüm: rastgele sıra vs en iyi sıra süresi, devrilen kule sayısı, başarı oranı
 
 ---
+
+## 🔀 Sıra değişikliği (06.12.2026): önce simülasyon, sonra gerçek kol
+
+Kol evde, kullanıcı dışarıda. Valiz2'deki gibi ROS 2 + Gazebo'da her şeyi kurup gerçek kolda sonra test etmeye karar verildi.
+`kinematik.py` gibi saf fonksiyonlar simülasyonda ve gerçek kolda AYNEN kullanılır; eve gidince kalan: kalibrasyon (6) + sahte kol yerine gerçek kolu bağlamak.
+
+| Sıra | Adım | Nerede |
+|---|---|---|
+| 1 | 7b 3B ters kinematik | 💻 |
+| 2 | 12b URDF + RViz (STL'lerle 3B model; URDF kapalı zinciri taşımaz → gerçek eklemler taban/üst kol/ön kol, pasif çubuk açıları `ileri()`'den) | 💻 |
+| 3 | 12a sürücü düğümü + sahte STM32 (son test 🏠) | 💻 |
+| 4 | Gazebo dünyası: masa, satranç tahtası, küp/silindir, tepe kamerası (fizik yerine konum kontrolü; tutma için DetachableJoint) | 💻 |
+| 5 | 9–10 homografi + tespit, Gazebo görüntüsüyle (gerçek fotoğraflarla eşik ayarı 🏠) | 💻 |
+| 6 | 11 + 12c–12d görev, IK servisi, `al_birak` action, Gazebo'da uçtan uca | 💻 |
+| 🏠 | Eve gidince: 3d, 4, **6 kalibrasyon** (1-5, 2-3, 6-7, P1, P2, tabla yatay açısı, servo↔model, açı sınırları), 7c, 8, gerçek kolda 11 ve 14d | 🏠 |
+
+Hocaya söylenecek: "önce simülasyonda geliştirip sonra gerçek donanıma aktardık."
 
 ## Takvim (27.11.2026'dan itibaren, ~26 hafta)
 
