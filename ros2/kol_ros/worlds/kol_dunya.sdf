@@ -1,0 +1,406 @@
+<?xml version="1.0" ?>
+<sdf version="1.8">
+  <world name="kol_dunya">
+    <plugin filename="gz-sim-physics-system" name="gz::sim::systems::Physics"/>
+    <plugin filename="gz-sim-user-commands-system" name="gz::sim::systems::UserCommands"/>
+    <plugin filename="gz-sim-scene-broadcaster-system" name="gz::sim::systems::SceneBroadcaster"/>
+    <plugin filename="gz-sim-sensors-system" name="gz::sim::systems::Sensors">
+      <render_engine>ogre2</render_engine>
+    </plugin>
+    <light name="gunes" type="directional">
+      <pose>0 0 2 0 0 0</pose>
+      <direction>-0.3 0.2 -1</direction>
+      <diffuse>0.9 0.9 0.9 1</diffuse>
+      <cast_shadows>true</cast_shadows>
+    </light>
+    <model name="masa">
+      <static>true</static>
+      <link name="link">
+        <collision name="carpisma"><geometry><plane><normal>0 0 1</normal><size>2 2</size></plane></geometry></collision>
+        <visual name="gorunum"><geometry><plane><normal>0 0 1</normal><size>2 2</size></plane></geometry>
+          <material><ambient>0.55 0.4 0.25 1</ambient><diffuse>0.55 0.4 0.25 1</diffuse></material></visual>
+      </link>
+    </model>
+    <model name="tahta">
+      <static>true</static>
+      <link name="link">
+        <visual name="kare_0_0">
+          <pose>0.0575 -0.0875 0.0015 0 0 0</pose>
+          <geometry><box><size>0.025 0.025 0.003</size></box></geometry>
+          <material><ambient>0.05 0.05 0.05 1</ambient><diffuse>0.05 0.05 0.05 1</diffuse></material>
+        </visual>
+        <visual name="kare_0_1">
+          <pose>0.0575 -0.0625 0.0015 0 0 0</pose>
+          <geometry><box><size>0.025 0.025 0.003</size></box></geometry>
+          <material><ambient>0.95 0.95 0.95 1</ambient><diffuse>0.95 0.95 0.95 1</diffuse></material>
+        </visual>
+        <visual name="kare_0_2">
+          <pose>0.0575 -0.0375 0.0015 0 0 0</pose>
+          <geometry><box><size>0.025 0.025 0.003</size></box></geometry>
+          <material><ambient>0.05 0.05 0.05 1</ambient><diffuse>0.05 0.05 0.05 1</diffuse></material>
+        </visual>
+        <visual name="kare_0_3">
+          <pose>0.0575 -0.0125 0.0015 0 0 0</pose>
+          <geometry><box><size>0.025 0.025 0.003</size></box></geometry>
+          <material><ambient>0.95 0.95 0.95 1</ambient><diffuse>0.95 0.95 0.95 1</diffuse></material>
+        </visual>
+        <visual name="kare_0_4">
+          <pose>0.0575 0.0125 0.0015 0 0 0</pose>
+          <geometry><box><size>0.025 0.025 0.003</size></box></geometry>
+          <material><ambient>0.05 0.05 0.05 1</ambient><diffuse>0.05 0.05 0.05 1</diffuse></material>
+        </visual>
+        <visual name="kare_0_5">
+          <pose>0.0575 0.0375 0.0015 0 0 0</pose>
+          <geometry><box><size>0.025 0.025 0.003</size></box></geometry>
+          <material><ambient>0.95 0.95 0.95 1</ambient><diffuse>0.95 0.95 0.95 1</diffuse></material>
+        </visual>
+        <visual name="kare_0_6">
+          <pose>0.0575 0.0625 0.0015 0 0 0</pose>
+          <geometry><box><size>0.025 0.025 0.003</size></box></geometry>
+          <material><ambient>0.05 0.05 0.05 1</ambient><diffuse>0.05 0.05 0.05 1</diffuse></material>
+        </visual>
+        <visual name="kare_0_7">
+          <pose>0.0575 0.0875 0.0015 0 0 0</pose>
+          <geometry><box><size>0.025 0.025 0.003</size></box></geometry>
+          <material><ambient>0.95 0.95 0.95 1</ambient><diffuse>0.95 0.95 0.95 1</diffuse></material>
+        </visual>
+        <visual name="kare_1_0">
+          <pose>0.0825 -0.0875 0.0015 0 0 0</pose>
+          <geometry><box><size>0.025 0.025 0.003</size></box></geometry>
+          <material><ambient>0.95 0.95 0.95 1</ambient><diffuse>0.95 0.95 0.95 1</diffuse></material>
+        </visual>
+        <visual name="kare_1_1">
+          <pose>0.0825 -0.0625 0.0015 0 0 0</pose>
+          <geometry><box><size>0.025 0.025 0.003</size></box></geometry>
+          <material><ambient>0.05 0.05 0.05 1</ambient><diffuse>0.05 0.05 0.05 1</diffuse></material>
+        </visual>
+        <visual name="kare_1_2">
+          <pose>0.0825 -0.0375 0.0015 0 0 0</pose>
+          <geometry><box><size>0.025 0.025 0.003</size></box></geometry>
+          <material><ambient>0.95 0.95 0.95 1</ambient><diffuse>0.95 0.95 0.95 1</diffuse></material>
+        </visual>
+        <visual name="kare_1_3">
+          <pose>0.0825 -0.0125 0.0015 0 0 0</pose>
+          <geometry><box><size>0.025 0.025 0.003</size></box></geometry>
+          <material><ambient>0.05 0.05 0.05 1</ambient><diffuse>0.05 0.05 0.05 1</diffuse></material>
+        </visual>
+        <visual name="kare_1_4">
+          <pose>0.0825 0.0125 0.0015 0 0 0</pose>
+          <geometry><box><size>0.025 0.025 0.003</size></box></geometry>
+          <material><ambient>0.95 0.95 0.95 1</ambient><diffuse>0.95 0.95 0.95 1</diffuse></material>
+        </visual>
+        <visual name="kare_1_5">
+          <pose>0.0825 0.0375 0.0015 0 0 0</pose>
+          <geometry><box><size>0.025 0.025 0.003</size></box></geometry>
+          <material><ambient>0.05 0.05 0.05 1</ambient><diffuse>0.05 0.05 0.05 1</diffuse></material>
+        </visual>
+        <visual name="kare_1_6">
+          <pose>0.0825 0.0625 0.0015 0 0 0</pose>
+          <geometry><box><size>0.025 0.025 0.003</size></box></geometry>
+          <material><ambient>0.95 0.95 0.95 1</ambient><diffuse>0.95 0.95 0.95 1</diffuse></material>
+        </visual>
+        <visual name="kare_1_7">
+          <pose>0.0825 0.0875 0.0015 0 0 0</pose>
+          <geometry><box><size>0.025 0.025 0.003</size></box></geometry>
+          <material><ambient>0.05 0.05 0.05 1</ambient><diffuse>0.05 0.05 0.05 1</diffuse></material>
+        </visual>
+        <visual name="kare_2_0">
+          <pose>0.1075 -0.0875 0.0015 0 0 0</pose>
+          <geometry><box><size>0.025 0.025 0.003</size></box></geometry>
+          <material><ambient>0.05 0.05 0.05 1</ambient><diffuse>0.05 0.05 0.05 1</diffuse></material>
+        </visual>
+        <visual name="kare_2_1">
+          <pose>0.1075 -0.0625 0.0015 0 0 0</pose>
+          <geometry><box><size>0.025 0.025 0.003</size></box></geometry>
+          <material><ambient>0.95 0.95 0.95 1</ambient><diffuse>0.95 0.95 0.95 1</diffuse></material>
+        </visual>
+        <visual name="kare_2_2">
+          <pose>0.1075 -0.0375 0.0015 0 0 0</pose>
+          <geometry><box><size>0.025 0.025 0.003</size></box></geometry>
+          <material><ambient>0.05 0.05 0.05 1</ambient><diffuse>0.05 0.05 0.05 1</diffuse></material>
+        </visual>
+        <visual name="kare_2_3">
+          <pose>0.1075 -0.0125 0.0015 0 0 0</pose>
+          <geometry><box><size>0.025 0.025 0.003</size></box></geometry>
+          <material><ambient>0.95 0.95 0.95 1</ambient><diffuse>0.95 0.95 0.95 1</diffuse></material>
+        </visual>
+        <visual name="kare_2_4">
+          <pose>0.1075 0.0125 0.0015 0 0 0</pose>
+          <geometry><box><size>0.025 0.025 0.003</size></box></geometry>
+          <material><ambient>0.05 0.05 0.05 1</ambient><diffuse>0.05 0.05 0.05 1</diffuse></material>
+        </visual>
+        <visual name="kare_2_5">
+          <pose>0.1075 0.0375 0.0015 0 0 0</pose>
+          <geometry><box><size>0.025 0.025 0.003</size></box></geometry>
+          <material><ambient>0.95 0.95 0.95 1</ambient><diffuse>0.95 0.95 0.95 1</diffuse></material>
+        </visual>
+        <visual name="kare_2_6">
+          <pose>0.1075 0.0625 0.0015 0 0 0</pose>
+          <geometry><box><size>0.025 0.025 0.003</size></box></geometry>
+          <material><ambient>0.05 0.05 0.05 1</ambient><diffuse>0.05 0.05 0.05 1</diffuse></material>
+        </visual>
+        <visual name="kare_2_7">
+          <pose>0.1075 0.0875 0.0015 0 0 0</pose>
+          <geometry><box><size>0.025 0.025 0.003</size></box></geometry>
+          <material><ambient>0.95 0.95 0.95 1</ambient><diffuse>0.95 0.95 0.95 1</diffuse></material>
+        </visual>
+        <visual name="kare_3_0">
+          <pose>0.1325 -0.0875 0.0015 0 0 0</pose>
+          <geometry><box><size>0.025 0.025 0.003</size></box></geometry>
+          <material><ambient>0.95 0.95 0.95 1</ambient><diffuse>0.95 0.95 0.95 1</diffuse></material>
+        </visual>
+        <visual name="kare_3_1">
+          <pose>0.1325 -0.0625 0.0015 0 0 0</pose>
+          <geometry><box><size>0.025 0.025 0.003</size></box></geometry>
+          <material><ambient>0.05 0.05 0.05 1</ambient><diffuse>0.05 0.05 0.05 1</diffuse></material>
+        </visual>
+        <visual name="kare_3_2">
+          <pose>0.1325 -0.0375 0.0015 0 0 0</pose>
+          <geometry><box><size>0.025 0.025 0.003</size></box></geometry>
+          <material><ambient>0.95 0.95 0.95 1</ambient><diffuse>0.95 0.95 0.95 1</diffuse></material>
+        </visual>
+        <visual name="kare_3_3">
+          <pose>0.1325 -0.0125 0.0015 0 0 0</pose>
+          <geometry><box><size>0.025 0.025 0.003</size></box></geometry>
+          <material><ambient>0.05 0.05 0.05 1</ambient><diffuse>0.05 0.05 0.05 1</diffuse></material>
+        </visual>
+        <visual name="kare_3_4">
+          <pose>0.1325 0.0125 0.0015 0 0 0</pose>
+          <geometry><box><size>0.025 0.025 0.003</size></box></geometry>
+          <material><ambient>0.95 0.95 0.95 1</ambient><diffuse>0.95 0.95 0.95 1</diffuse></material>
+        </visual>
+        <visual name="kare_3_5">
+          <pose>0.1325 0.0375 0.0015 0 0 0</pose>
+          <geometry><box><size>0.025 0.025 0.003</size></box></geometry>
+          <material><ambient>0.05 0.05 0.05 1</ambient><diffuse>0.05 0.05 0.05 1</diffuse></material>
+        </visual>
+        <visual name="kare_3_6">
+          <pose>0.1325 0.0625 0.0015 0 0 0</pose>
+          <geometry><box><size>0.025 0.025 0.003</size></box></geometry>
+          <material><ambient>0.95 0.95 0.95 1</ambient><diffuse>0.95 0.95 0.95 1</diffuse></material>
+        </visual>
+        <visual name="kare_3_7">
+          <pose>0.1325 0.0875 0.0015 0 0 0</pose>
+          <geometry><box><size>0.025 0.025 0.003</size></box></geometry>
+          <material><ambient>0.05 0.05 0.05 1</ambient><diffuse>0.05 0.05 0.05 1</diffuse></material>
+        </visual>
+        <visual name="kare_4_0">
+          <pose>0.1575 -0.0875 0.0015 0 0 0</pose>
+          <geometry><box><size>0.025 0.025 0.003</size></box></geometry>
+          <material><ambient>0.05 0.05 0.05 1</ambient><diffuse>0.05 0.05 0.05 1</diffuse></material>
+        </visual>
+        <visual name="kare_4_1">
+          <pose>0.1575 -0.0625 0.0015 0 0 0</pose>
+          <geometry><box><size>0.025 0.025 0.003</size></box></geometry>
+          <material><ambient>0.95 0.95 0.95 1</ambient><diffuse>0.95 0.95 0.95 1</diffuse></material>
+        </visual>
+        <visual name="kare_4_2">
+          <pose>0.1575 -0.0375 0.0015 0 0 0</pose>
+          <geometry><box><size>0.025 0.025 0.003</size></box></geometry>
+          <material><ambient>0.05 0.05 0.05 1</ambient><diffuse>0.05 0.05 0.05 1</diffuse></material>
+        </visual>
+        <visual name="kare_4_3">
+          <pose>0.1575 -0.0125 0.0015 0 0 0</pose>
+          <geometry><box><size>0.025 0.025 0.003</size></box></geometry>
+          <material><ambient>0.95 0.95 0.95 1</ambient><diffuse>0.95 0.95 0.95 1</diffuse></material>
+        </visual>
+        <visual name="kare_4_4">
+          <pose>0.1575 0.0125 0.0015 0 0 0</pose>
+          <geometry><box><size>0.025 0.025 0.003</size></box></geometry>
+          <material><ambient>0.05 0.05 0.05 1</ambient><diffuse>0.05 0.05 0.05 1</diffuse></material>
+        </visual>
+        <visual name="kare_4_5">
+          <pose>0.1575 0.0375 0.0015 0 0 0</pose>
+          <geometry><box><size>0.025 0.025 0.003</size></box></geometry>
+          <material><ambient>0.95 0.95 0.95 1</ambient><diffuse>0.95 0.95 0.95 1</diffuse></material>
+        </visual>
+        <visual name="kare_4_6">
+          <pose>0.1575 0.0625 0.0015 0 0 0</pose>
+          <geometry><box><size>0.025 0.025 0.003</size></box></geometry>
+          <material><ambient>0.05 0.05 0.05 1</ambient><diffuse>0.05 0.05 0.05 1</diffuse></material>
+        </visual>
+        <visual name="kare_4_7">
+          <pose>0.1575 0.0875 0.0015 0 0 0</pose>
+          <geometry><box><size>0.025 0.025 0.003</size></box></geometry>
+          <material><ambient>0.95 0.95 0.95 1</ambient><diffuse>0.95 0.95 0.95 1</diffuse></material>
+        </visual>
+        <visual name="kare_5_0">
+          <pose>0.1825 -0.0875 0.0015 0 0 0</pose>
+          <geometry><box><size>0.025 0.025 0.003</size></box></geometry>
+          <material><ambient>0.95 0.95 0.95 1</ambient><diffuse>0.95 0.95 0.95 1</diffuse></material>
+        </visual>
+        <visual name="kare_5_1">
+          <pose>0.1825 -0.0625 0.0015 0 0 0</pose>
+          <geometry><box><size>0.025 0.025 0.003</size></box></geometry>
+          <material><ambient>0.05 0.05 0.05 1</ambient><diffuse>0.05 0.05 0.05 1</diffuse></material>
+        </visual>
+        <visual name="kare_5_2">
+          <pose>0.1825 -0.0375 0.0015 0 0 0</pose>
+          <geometry><box><size>0.025 0.025 0.003</size></box></geometry>
+          <material><ambient>0.95 0.95 0.95 1</ambient><diffuse>0.95 0.95 0.95 1</diffuse></material>
+        </visual>
+        <visual name="kare_5_3">
+          <pose>0.1825 -0.0125 0.0015 0 0 0</pose>
+          <geometry><box><size>0.025 0.025 0.003</size></box></geometry>
+          <material><ambient>0.05 0.05 0.05 1</ambient><diffuse>0.05 0.05 0.05 1</diffuse></material>
+        </visual>
+        <visual name="kare_5_4">
+          <pose>0.1825 0.0125 0.0015 0 0 0</pose>
+          <geometry><box><size>0.025 0.025 0.003</size></box></geometry>
+          <material><ambient>0.95 0.95 0.95 1</ambient><diffuse>0.95 0.95 0.95 1</diffuse></material>
+        </visual>
+        <visual name="kare_5_5">
+          <pose>0.1825 0.0375 0.0015 0 0 0</pose>
+          <geometry><box><size>0.025 0.025 0.003</size></box></geometry>
+          <material><ambient>0.05 0.05 0.05 1</ambient><diffuse>0.05 0.05 0.05 1</diffuse></material>
+        </visual>
+        <visual name="kare_5_6">
+          <pose>0.1825 0.0625 0.0015 0 0 0</pose>
+          <geometry><box><size>0.025 0.025 0.003</size></box></geometry>
+          <material><ambient>0.95 0.95 0.95 1</ambient><diffuse>0.95 0.95 0.95 1</diffuse></material>
+        </visual>
+        <visual name="kare_5_7">
+          <pose>0.1825 0.0875 0.0015 0 0 0</pose>
+          <geometry><box><size>0.025 0.025 0.003</size></box></geometry>
+          <material><ambient>0.05 0.05 0.05 1</ambient><diffuse>0.05 0.05 0.05 1</diffuse></material>
+        </visual>
+        <visual name="kare_6_0">
+          <pose>0.2075 -0.0875 0.0015 0 0 0</pose>
+          <geometry><box><size>0.025 0.025 0.003</size></box></geometry>
+          <material><ambient>0.05 0.05 0.05 1</ambient><diffuse>0.05 0.05 0.05 1</diffuse></material>
+        </visual>
+        <visual name="kare_6_1">
+          <pose>0.2075 -0.0625 0.0015 0 0 0</pose>
+          <geometry><box><size>0.025 0.025 0.003</size></box></geometry>
+          <material><ambient>0.95 0.95 0.95 1</ambient><diffuse>0.95 0.95 0.95 1</diffuse></material>
+        </visual>
+        <visual name="kare_6_2">
+          <pose>0.2075 -0.0375 0.0015 0 0 0</pose>
+          <geometry><box><size>0.025 0.025 0.003</size></box></geometry>
+          <material><ambient>0.05 0.05 0.05 1</ambient><diffuse>0.05 0.05 0.05 1</diffuse></material>
+        </visual>
+        <visual name="kare_6_3">
+          <pose>0.2075 -0.0125 0.0015 0 0 0</pose>
+          <geometry><box><size>0.025 0.025 0.003</size></box></geometry>
+          <material><ambient>0.95 0.95 0.95 1</ambient><diffuse>0.95 0.95 0.95 1</diffuse></material>
+        </visual>
+        <visual name="kare_6_4">
+          <pose>0.2075 0.0125 0.0015 0 0 0</pose>
+          <geometry><box><size>0.025 0.025 0.003</size></box></geometry>
+          <material><ambient>0.05 0.05 0.05 1</ambient><diffuse>0.05 0.05 0.05 1</diffuse></material>
+        </visual>
+        <visual name="kare_6_5">
+          <pose>0.2075 0.0375 0.0015 0 0 0</pose>
+          <geometry><box><size>0.025 0.025 0.003</size></box></geometry>
+          <material><ambient>0.95 0.95 0.95 1</ambient><diffuse>0.95 0.95 0.95 1</diffuse></material>
+        </visual>
+        <visual name="kare_6_6">
+          <pose>0.2075 0.0625 0.0015 0 0 0</pose>
+          <geometry><box><size>0.025 0.025 0.003</size></box></geometry>
+          <material><ambient>0.05 0.05 0.05 1</ambient><diffuse>0.05 0.05 0.05 1</diffuse></material>
+        </visual>
+        <visual name="kare_6_7">
+          <pose>0.2075 0.0875 0.0015 0 0 0</pose>
+          <geometry><box><size>0.025 0.025 0.003</size></box></geometry>
+          <material><ambient>0.95 0.95 0.95 1</ambient><diffuse>0.95 0.95 0.95 1</diffuse></material>
+        </visual>
+        <visual name="kare_7_0">
+          <pose>0.2325 -0.0875 0.0015 0 0 0</pose>
+          <geometry><box><size>0.025 0.025 0.003</size></box></geometry>
+          <material><ambient>0.95 0.95 0.95 1</ambient><diffuse>0.95 0.95 0.95 1</diffuse></material>
+        </visual>
+        <visual name="kare_7_1">
+          <pose>0.2325 -0.0625 0.0015 0 0 0</pose>
+          <geometry><box><size>0.025 0.025 0.003</size></box></geometry>
+          <material><ambient>0.05 0.05 0.05 1</ambient><diffuse>0.05 0.05 0.05 1</diffuse></material>
+        </visual>
+        <visual name="kare_7_2">
+          <pose>0.2325 -0.0375 0.0015 0 0 0</pose>
+          <geometry><box><size>0.025 0.025 0.003</size></box></geometry>
+          <material><ambient>0.95 0.95 0.95 1</ambient><diffuse>0.95 0.95 0.95 1</diffuse></material>
+        </visual>
+        <visual name="kare_7_3">
+          <pose>0.2325 -0.0125 0.0015 0 0 0</pose>
+          <geometry><box><size>0.025 0.025 0.003</size></box></geometry>
+          <material><ambient>0.05 0.05 0.05 1</ambient><diffuse>0.05 0.05 0.05 1</diffuse></material>
+        </visual>
+        <visual name="kare_7_4">
+          <pose>0.2325 0.0125 0.0015 0 0 0</pose>
+          <geometry><box><size>0.025 0.025 0.003</size></box></geometry>
+          <material><ambient>0.95 0.95 0.95 1</ambient><diffuse>0.95 0.95 0.95 1</diffuse></material>
+        </visual>
+        <visual name="kare_7_5">
+          <pose>0.2325 0.0375 0.0015 0 0 0</pose>
+          <geometry><box><size>0.025 0.025 0.003</size></box></geometry>
+          <material><ambient>0.05 0.05 0.05 1</ambient><diffuse>0.05 0.05 0.05 1</diffuse></material>
+        </visual>
+        <visual name="kare_7_6">
+          <pose>0.2325 0.0625 0.0015 0 0 0</pose>
+          <geometry><box><size>0.025 0.025 0.003</size></box></geometry>
+          <material><ambient>0.95 0.95 0.95 1</ambient><diffuse>0.95 0.95 0.95 1</diffuse></material>
+        </visual>
+        <visual name="kare_7_7">
+          <pose>0.2325 0.0875 0.0015 0 0 0</pose>
+          <geometry><box><size>0.025 0.025 0.003</size></box></geometry>
+          <material><ambient>0.05 0.05 0.05 1</ambient><diffuse>0.05 0.05 0.05 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="kup1">
+      <static>true</static>
+      <pose>0.1325 -0.0375 0.0130 0 0 0</pose>
+      <link name="link">
+        <visual name="gorunum"><geometry><box><size>0.02 0.02 0.02</size></box></geometry><material><ambient>0.85 0.1 0.1 1</ambient><diffuse>0.85 0.1 0.1 1</diffuse></material></visual>
+        <collision name="carpisma"><geometry><box><size>0.02 0.02 0.02</size></box></geometry></collision>
+      </link>
+    </model>
+    <model name="kup2">
+      <static>true</static>
+      <pose>0.0825 0.0375 0.0180 0 0 0</pose>
+      <link name="link">
+        <visual name="gorunum"><geometry><box><size>0.03 0.03 0.03</size></box></geometry><material><ambient>0.85 0.1 0.1 1</ambient><diffuse>0.85 0.1 0.1 1</diffuse></material></visual>
+        <collision name="carpisma"><geometry><box><size>0.03 0.03 0.03</size></box></geometry></collision>
+      </link>
+    </model>
+    <model name="kup3">
+      <static>true</static>
+      <pose>0.2075 -0.0625 0.0130 0 0 0</pose>
+      <link name="link">
+        <visual name="gorunum"><geometry><box><size>0.02 0.02 0.02</size></box></geometry><material><ambient>0.85 0.1 0.1 1</ambient><diffuse>0.85 0.1 0.1 1</diffuse></material></visual>
+        <collision name="carpisma"><geometry><box><size>0.02 0.02 0.02</size></box></geometry></collision>
+      </link>
+    </model>
+    <model name="silindir1">
+      <static>true</static>
+      <pose>0.1825 0.0125 0.0180 0 0 0</pose>
+      <link name="link">
+        <visual name="gorunum"><geometry><cylinder><radius>0.015</radius><length>0.03</length></cylinder></geometry><material><ambient>0.1 0.3 0.9 1</ambient><diffuse>0.1 0.3 0.9 1</diffuse></material></visual>
+        <collision name="carpisma"><geometry><cylinder><radius>0.015</radius><length>0.03</length></cylinder></geometry></collision>
+      </link>
+    </model>
+    <model name="silindir2">
+      <static>true</static>
+      <pose>0.2075 0.0625 0.0180 0 0 0</pose>
+      <link name="link">
+        <visual name="gorunum"><geometry><cylinder><radius>0.015</radius><length>0.03</length></cylinder></geometry><material><ambient>0.1 0.3 0.9 1</ambient><diffuse>0.1 0.3 0.9 1</diffuse></material></visual>
+        <collision name="carpisma"><geometry><cylinder><radius>0.015</radius><length>0.03</length></cylinder></geometry></collision>
+      </link>
+    </model>
+    <model name="tepe_kamera">
+      <static>true</static>
+      <pose>0.1450 0.0000 0.4500 0 1.570796 0</pose>
+      <link name="link">
+        <sensor name="kamera" type="camera">
+          <camera>
+            <horizontal_fov>1.1519</horizontal_fov>
+            <image><width>1280</width><height>720</height></image>
+            <clip><near>0.05</near><far>5</far></clip>
+          </camera>
+          <always_on>1</always_on>
+          <update_rate>10</update_rate>
+          <topic>kamera</topic>
+        </sensor>
+      </link>
+    </model>
+  </world>
+</sdf>

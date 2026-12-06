@@ -83,7 +83,7 @@ def kamera():
     </model>"""
 
 
-def dunya():
+def dunya(nesneli=True):
     return f"""<?xml version="1.0" ?>
 <sdf version="1.8">
   <world name="kol_dunya">
@@ -106,14 +106,16 @@ def dunya():
         <visual name="gorunum"><geometry><plane><normal>0 0 1</normal><size>2 2</size></plane></geometry>
           <material><ambient>0.55 0.4 0.25 1</ambient><diffuse>0.55 0.4 0.25 1</diffuse></material></visual>
       </link>
-    </model>{tahta()}{''.join(nesne(*n) for n in NESNELER)}{kamera()}
+    </model>{tahta()}{''.join(nesne(*n) for n in NESNELER) if nesneli else ''}{kamera()}
   </world>
 </sdf>
 """
 
 
 if __name__ == "__main__":
-    yol = sys.argv[1] if len(sys.argv) > 1 else "kol_dunya.sdf"
-    with open(yol, "w", encoding="utf-8") as f:
-        f.write(dunya())
-    print(os.path.abspath(yol), "yazıldı")
+    klasor = os.path.dirname(os.path.abspath(__file__))
+    for ad, nesneli in (("kol_dunya.sdf", True), ("kol_dunya_bos.sdf", False)):
+        yol = os.path.join(klasor, ad)
+        with open(yol, "w", encoding="utf-8") as f:
+            f.write(dunya(nesneli))
+        print(yol, "yazıldı")

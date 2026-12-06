@@ -16,6 +16,7 @@ setup(
         (os.path.join('share', package_name, 'launch'), glob('launch/*.launch.py')),
         (os.path.join('share', package_name, 'rviz'), glob('rviz/*.rviz')),
         (os.path.join('share', package_name, 'meshes'), glob('meshes/*.stl')),
+        (os.path.join('share', package_name, 'worlds'), glob('worlds/*.sdf')),
     ],
     install_requires=['setuptools'],
     zip_safe=True,
@@ -32,6 +33,7 @@ setup(
         'console_scripts': [
             'eklem_yayinci = kol_ros.eklem_yayinci:main',
             'kol_surucu = kol_ros.kol_surucu:main',
+            'goruntu_kaydet = kol_ros.goruntu_kaydet:main',
         ],
     },
 )

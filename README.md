@@ -44,4 +44,11 @@ Camera ──► Raspberry Pi 5 (Python) ──UART──► STM32F407 (C) ─�
   ros2 launch kol_ros kol_surucu.launch.py sahte:=false port:=/dev/ttyAMA0   # real arm
   ros2 topic pub --once /kol/hedef std_msgs/msg/Float64MultiArray "{data: [40.0, 70.0, 160.0, 50.0]}"
   ```
+- [x] Gazebo scene (`ros2/kol_ros/worlds`): `dunya_olustur.py` generates an 8×8 chessboard (25 mm squares, assumed until the real board is chosen), red cubes, blue cylinders and a top camera matching the Raspberry Pi Camera Module 3 (66° HFOV, 1280×720), plus the same world without objects. The launch starts Gazebo directly with `gz sim` and bridges `/kamera` to ROS; `goruntu_kaydet` saves one frame to PNG:
+  ```bash
+  ros2 launch kol_ros kol_gazebo.launch.py                                  # with objects
+  ros2 launch kol_ros kol_gazebo.launch.py dunya:=kol_dunya_bos.sdf arayuz:=false
+  ros2 run kol_ros goruntu_kaydet --ros-args -p dosya:=bos_tahta.png
+  ```
+- [x] Step 9a (simulated): `pi/homografi.py` `kose_bul()` finds the inner chessboard corners on the empty board (`findChessboardCorners` + `cornerSubPix`). On the Gazebo image all 49 corners are found; neighbouring corners are 55.07 px apart (54.98–55.23), i.e. 0.454 mm per pixel. With objects on the board the corners are hidden, so calibration is done with the table empty. `python pi/adim9_kose.py goruntuler/bos_tahta.png` draws them.
 - [ ] Next (simulation first, while away from the hardware): URDF + RViz, driver node with a fake STM32, Gazebo scene with chessboard and camera, detection, full pick-and-place in simulation; then calibration and tests on the real arm

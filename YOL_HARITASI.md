@@ -57,6 +57,7 @@ Durum işaretleri: ✅ bitti · 👉 şu an · ⬜ sırada
 - ✅ **7a** `ters(x, z)`: `_iki_cubuk` kapalı formül (dirsek yukarıda) kaba tahmin + Newton (sayısal Jakobiyen, Cramer, adım ≤ 10°), ort. 3 tur, 0,01 mm; `aci_gecerli` (üst 30–133, tahrik 90–270, KABA → 6a). Gidiş-dönüş 2999/3000. Masada z = 20 mm'de x 50–181 (06.12)
 - ✅ **7b** `ters_3b(x, y, z)`: taban = atan2(y, x), r = √(x²+y²), sonra `ters(r, z)`; `tutma_noktasi_3b` sağlaması; `TABAN_ARALIK` −90..+90 (KABA → 6c). Gidiş-dönüş 2000/2000 (06.12)
 - ⬜ **7c** Ulaşılabilirlik, geçersiz bölgeden kaçınma, gerçek kolda test
+  - Tahta boyutunu gerçek erişime göre seç: model erişimi z 13–35 mm'de r ≈ 58–177 mm (yarım halka); 8×8/25 mm'nin yarısı erişilemez. Öneri **6×4 kare, 25 mm (150×100 mm, A4'e sığar)**, kola yakın kenar ~60 mm; 10 mm payla 6×3. Simülasyon şimdilik 8×8 (06.12); 9–10 kodu parametrik
 
 Kural (5 ve 7): fonksiyonlar sadece sayı alır, sayı döndürür (ekran, seri port, kamera yok).
 Böylece hem düz program hem ROS düğümü hem RL simülasyonu aynı kodu kullanır.
@@ -66,7 +67,7 @@ Böylece hem düz program hem ROS düğümü hem RL simülasyonu aynı kodu kull
 - ⬜ **8b** Odak, pozlama ve beyaz dengesi kilidi
 
 ### 9. Homografi (piksel → mm)
-- ⬜ **9a** Boş tahtadan köşe bulma (`findChessboardCorners`)
+- ✅ **9a** Boş tahtadan köşe bulma (`findChessboardCorners`) — 07.12, Gazebo görüntüsüyle: `pi/homografi.py` `kose_bul()` (+ `cornerSubPix`), `pi/adim9_kose.py`; 49/49 köşe, yan yana aralık 55.07 px (54.98–55.23) → 0.454 mm/px. Nesneli tahtada bulunamıyor (beklenen) → kalibrasyon masa boşken. Görüntüler `goruntuler/` (`goruntu_kaydet` düğümü, `kol_dunya_bos.sdf`). 🏠 gerçek kamerayla tekrar
 - ⬜ **9b** Piksel ↔ tahta mm dönüşümü, doğrulama
 
 ### 10. Küp / silindir tespiti
@@ -130,12 +131,35 @@ Kol evde, kullanıcı dışarıda. Valiz2'deki gibi ROS 2 + Gazebo'da her şeyi 
 | 1 | 7b 3B ters kinematik | 💻 |
 | 2 | 12b URDF + RViz (STL'lerle 3B model; URDF kapalı zinciri taşımaz → gerçek eklemler taban/üst kol/ön kol, pasif çubuk açıları `ileri()`'den) | 💻 |
 | 3 | 12a sürücü düğümü + sahte STM32 (son test 🏠) | 💻 |
-| 4 | Gazebo dünyası: masa, satranç tahtası, küp/silindir, tepe kamerası (fizik yerine konum kontrolü; tutma için DetachableJoint) | 💻 |
+| 4 | Gazebo dünyası: masa, satranç tahtası, küp/silindir, tepe kamerası (fizik yerine konum kontrolü; tutma için DetachableJoint)  ✅ S-1/S-2 (06.12): `worlds/dunya_olustur.py` → `kol_dunya.sdf` (8×8, 25 mm kare, X0 45 mm, kamera 45 cm/66°/1280×720, 3 kırmızı küp 20/30 mm + 2 mavi silindir Ø30; VARSAYIM ölçüler), `kol_gazebo.launch.py` (gz sim ExecuteProcess, `arayuz:=false` → -s, köprü /clock /kamera, rqt_image_view). S-3 kolu Gazebo'ya koymak 11'den önce |
 | 5 | 9–10 homografi + tespit, Gazebo görüntüsüyle (gerçek fotoğraflarla eşik ayarı 🏠) | 💻 |
 | 6 | 11 + 12c–12d görev, IK servisi, `al_birak` action, Gazebo'da uçtan uca | 💻 |
 | 🏠 | Eve gidince: 3d, 4, **6 kalibrasyon** (1-5, 2-3, 6-7, P1, P2, tabla yatay açısı, servo↔model, açı sınırları), 7c, 8, gerçek kolda 11 ve 14d | 🏠 |
 
 Hocaya söylenecek: "önce simülasyonda geliştirip sonra gerçek donanıma aktardık."
+
+## 📅 Dönem sonu planı (07.12.2026 belirlendi): bu hafta + 5 hafta × 4 gün
+
+Kullanıcı haftaya (14.12) eve gidiyor → kol haftası 1. hafta. Kalan iş tahmini: 💻 ~13 gün, 🏠 ~8,5 gün (sıkışırsa ilk kesilecek: 13 RL).
+
+| Hafta | Odak | Hedef |
+|---|---|---|
+| Bu hafta (07–13.12) | 9a, 9b, 10a–10c 💻 (Gazebo görüntüleriyle) | Kamera küp/silindiri mm cinsinden buluyor |
+| 1 (14–20.12) 🏠 | 3d/12a gerçek test, 4a–4b, 6a–6c, 7c + tahta boyutu kararı, 8a–8b, 9–10 gerçek kamerayla ayar | Gerçek kol + kamera kalibre |
+| 2 | 11a–11c (gerçek kol), S-3 kol Gazebo'da, 12c–12d | **Kol tahtayı kendi kendine temizliyor** (asıl görev) |
+| 3 | 14a–14e kule dizme | Hızlı dizme + ölçüm |
+| 4 | 13a–13c RL | RL vs IK karşılaştırması |
+| 5 | Rapor sonuçları, README, video, yedek gün | Teslime hazır |
+
+## ➕ Vakit kalırsa (öncelik sırasıyla)
+
+1. **Ölçüm/değerlendirme (rapor için şart):** 50 al-bırak denemesi başarı oranı + hata nedenleri, kamera→kol konum hatası (mm, bölge bölge), tahta temizleme süresi, simülasyon vs gerçek karşılaştırması
+2. **Renge göre ayıklama:** kırmızı küpler bir kutuya, mavi silindirler diğerine (~1–2 gün)
+3. **Dijital ikiz:** gerçek kol hareket ederken RViz/Gazebo modeli canlı takip (~1 gün, 12a joint_states hazır)
+4. **Tıkla-al arayüzü:** kamera görüntüsünde nesneye tıkla → kol alır (~2–3 gün)
+5. **Görüntüyle düzeltme (kapalı döngü):** yaklaşınca kamerayla hatayı ölç, düzelt (~2–3 gün)
+6. **Humanoid (ayrı proje, sadece simülasyon):** asıl görev + ölçümler bittikten sonra; 13 RL'nin devamı olarak yürüme/denge öğretme. Bitirmeye karışmaz, portfolyo projesi
+- Önerilmez: MoveIt 2 (kapalı döngülü paralel kolu iyi desteklemiyor)
 
 ## Takvim (27.11.2026'dan itibaren, ~26 hafta)
 
