@@ -99,7 +99,7 @@ Böylece hem düz program hem ROS düğümü hem RL simülasyonu aynı kodu kull
 - ⬜ **12d** `al_birak` action sunucusu, launch dosyası, rosbag ile kayıt
 
 ### 13. Reinforcement Learning deneyi (PC, donanım gerekmez; adım 5'ten sonra yapılabilir)
-- 🟡 **13a** Gymnasium ortamı (önce kendi ileri kinematiğimizle, istenirse MuJoCo) — 07.12 öne çekildi: `rl/kol_ortam.py` P1 (sabitler, uzaylar) ✅, P2 reset/gözlem verildi, P3 step/ödül, P4 rastgele ajan testi. Ön deneme (benim taslağım): 34k adım/s, rastgele ajan 0/50; PPO 600k adımda (4 dk) 92/100 başarı, medyan 2,6 mm
+- ✅ **13a** Gymnasium ortamı (önce kendi ileri kinematiğimizle, istenirse MuJoCo) — 07.12 öne çekildi: `rl/kol_ortam.py` P1 (sabitler, uzaylar) ✅, P2 reset/gözlem ✅, P3 step/ödül ✅ (check_env OK), P4 `rl/adim13_rastgele.py` rastgele ajan ✅ (07.12: 0/100 başarı, son mesafe ort. 156,6 mm, toplam ödül ort. -1,87 → PPO kıyas taban çizgisi). Ön deneme (benim taslağım): 34k adım/s, rastgele ajan 0/50; PPO 600k adımda (4 dk) 92/100 başarı, medyan 2,6 mm
   - Gözlem: hedef (x, y, z), eklem açıları, uç–hedef farkı
   - Eylem: Δtaban, Δomuz, Δdirsek (adım başına ±3°)
   - Ödül: yaklaşınca +, 3 mm altında bonus, sınır / geçersiz bölgede ceza

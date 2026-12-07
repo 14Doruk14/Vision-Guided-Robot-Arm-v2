@@ -39,3 +39,24 @@ class KolOrtam(gym.Env):
         self.mesafe = np.linalg.norm(self.hedef - self.uc)
         self.adim = 0
         return self._gozlem(), {}
+
+    def step(self, eylem):
+        self.adim += 1
+        yeni = np.clip(self.aci + np.clip(eylem, -1, 1) * ADIM_DERECE, ARALIKLAR[:, 0], ARALIKLAR[:, 1])
+        uc = k.tutma_noktasi_3b(*yeni)
+        if uc is None:                       # kol bu açılarda kurulamıyor: kıpırdama, ceza
+            odul = -1.0
+        else:
+            self.aci, self.uc = yeni, np.array(uc)
+            yeni_mesafe = np.linalg.norm(self.hedef - self.uc)
+            odul = (self.mesafe - yeni_mesafe) / 10.0     # yaklaştıkça +, uzaklaştıkça -
+            self.mesafe = yeni_mesafe
+        odul -= 0.01                         # her adımın küçük bir bedeli: oyalanma
+        basari = self.mesafe < YAKIN_MM
+        if basari:
+            odul += 10.0
+        sure_doldu = self.adim >= EN_FAZLA_ADIM
+        return self._gozlem(), odul, basari, sure_doldu, {"mesafe": self.mesafe, "basari": basari}
+
+    
+    
