@@ -68,12 +68,13 @@ Böylece hem düz program hem ROS düğümü hem RL simülasyonu aynı kodu kull
 
 ### 9. Homografi (piksel → mm)
 - ✅ **9a** Boş tahtadan köşe bulma (`findChessboardCorners`) — 07.12, Gazebo görüntüsüyle: `pi/homografi.py` `kose_bul()` (+ `cornerSubPix`), `pi/adim9_kose.py`; 49/49 köşe, yan yana aralık 55.07 px (54.98–55.23) → 0.454 mm/px. Nesneli tahtada bulunamıyor (beklenen) → kalibrasyon masa boşken. Görüntüler `goruntuler/` (`goruntu_kaydet` düğümü, `kol_dunya_bos.sdf`). 🏠 gerçek kamerayla tekrar
-- ⬜ **9b** Piksel ↔ tahta mm dönüşümü, doğrulama
+- ✅ **9b** Piksel ↔ tahta mm dönüşümü, doğrulama (09.12: `tahta_noktalari`, `homografi_bul`, `piksel_mm`, `mm_piksel`; köşe hatası ort 0,032 mm; `adim9_homografi.py` 5 nesnenin gerçek yeri tabana oturuyor; üst yüzler yükseklik yüzünden merkezden dışa kayık → 10b'de düzelt)
 
 ### 10. Küp / silindir tespiti
-- ⬜ **10a** Nesneleri tahtadan ayırma (arka plan farkı / HSV)
+- ✅ **10a** Nesneleri tahtadan ayırma (arka plan farkı / HSV) (09.12: `tespit.py` `nesne_maskesi`: S > 100 (tahta/gölge 0, masa 77, nesneler 160+), ELLIPSE 5×5 açma → kapatma; boş tahta 0 leke, nesneli 5 leke. Renkten bağımsız: şekil 10c'de, renk ton ortalamasıyla ayrı. Arka plan farkı → Vakit kalırsa)
 - ⬜ **10b** Kontur, alan, merkez
 - ⬜ **10c** Sınıflandırma: dairesellik 4πA/P² (daire ≈ 0,9+, kare ≈ 0,78)
+  - ⚠️ 09.12 deney: piksel merdiveni yüzünden 4πA/P² dönmeye duyarlı (düz kare 0,785, 30° dönük kare 0,680, daire 0,863). Dönmeye dayanıklı ölçü kullan: alan / minAreaRect alanı (kare ≈ 1, daire ≈ 0,785) ya da approxPolyDP köşe sayısı. Çekirdek ELLIPSE seçildi: açma+kapatma etkisi açıdan bağımsız (RECT dönük karede +0,062, ELLIPSE +0,031)
 
 ### 11. Görev
 - ⬜ **11a** Bul → git → al → kaldır → kutuya bırak
@@ -155,6 +156,7 @@ Kullanıcı haftaya (14.12) eve gidiyor → kol haftası 1. hafta. Kalan iş tah
 
 1. **Ölçüm/değerlendirme (rapor için şart):** 50 al-bırak denemesi başarı oranı + hata nedenleri, kamera→kol konum hatası (mm, bölge bölge), tahta temizleme süresi, simülasyon vs gerçek karşılaştırması
 2. **Renge göre ayıklama:** kırmızı küpler bir kutuya, mavi silindirler diğerine (~1–2 gün)
+- **Renksiz nesneler için arka plan farkı** (09.12): |nesneli − boş tahta| ile siyah/beyaz/gri küpleri de bulmak (S eşiği bunları göremez). Sorunlar ve çözümler: aynı renkli karede delik → morfolojik kapatma ya da tek renk çalışma yüzeyi; gölge → sadece V düştüyse at; ışık değişimi → her görevden önce boş tahtayı yeniden çek + 8b kilidi. S eşiğiyle birlikte (VEYA) kullanılabilir. Gazebo'da siyah küple sına.
 3. **Dijital ikiz:** gerçek kol hareket ederken RViz/Gazebo modeli canlı takip (~1 gün, 12a joint_states hazır)
 4. **Tıkla-al arayüzü:** kamera görüntüsünde nesneye tıkla → kol alır (~2–3 gün)
 5. **Görüntüyle düzeltme (kapalı döngü):** yaklaşınca kamerayla hatayı ölç, düzelt (~2–3 gün)
