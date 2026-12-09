@@ -348,7 +348,7 @@
     </model>
     <model name="kup1">
       <static>true</static>
-      <pose>0.1325 -0.0375 0.0130 0 0 0</pose>
+      <pose>0.1325 -0.0375 0.0130 0 0 0.0000</pose>
       <link name="link">
         <visual name="gorunum"><geometry><box><size>0.02 0.02 0.02</size></box></geometry><material><ambient>0.85 0.1 0.1 1</ambient><diffuse>0.85 0.1 0.1 1</diffuse></material></visual>
         <collision name="carpisma"><geometry><box><size>0.02 0.02 0.02</size></box></geometry></collision>
@@ -356,7 +356,7 @@
     </model>
     <model name="kup2">
       <static>true</static>
-      <pose>0.0825 0.0375 0.0180 0 0 0</pose>
+      <pose>0.0825 0.0375 0.0180 0 0 0.0000</pose>
       <link name="link">
         <visual name="gorunum"><geometry><box><size>0.03 0.03 0.03</size></box></geometry><material><ambient>0.85 0.1 0.1 1</ambient><diffuse>0.85 0.1 0.1 1</diffuse></material></visual>
         <collision name="carpisma"><geometry><box><size>0.03 0.03 0.03</size></box></geometry></collision>
@@ -364,7 +364,7 @@
     </model>
     <model name="kup3">
       <static>true</static>
-      <pose>0.2075 -0.0625 0.0130 0 0 0</pose>
+      <pose>0.2075 -0.0625 0.0130 0 0 0.0000</pose>
       <link name="link">
         <visual name="gorunum"><geometry><box><size>0.02 0.02 0.02</size></box></geometry><material><ambient>0.85 0.1 0.1 1</ambient><diffuse>0.85 0.1 0.1 1</diffuse></material></visual>
         <collision name="carpisma"><geometry><box><size>0.02 0.02 0.02</size></box></geometry></collision>
@@ -372,7 +372,7 @@
     </model>
     <model name="silindir1">
       <static>true</static>
-      <pose>0.1825 0.0125 0.0180 0 0 0</pose>
+      <pose>0.1825 0.0125 0.0180 0 0 0.0000</pose>
       <link name="link">
         <visual name="gorunum"><geometry><cylinder><radius>0.015</radius><length>0.03</length></cylinder></geometry><material><ambient>0.1 0.3 0.9 1</ambient><diffuse>0.1 0.3 0.9 1</diffuse></material></visual>
         <collision name="carpisma"><geometry><cylinder><radius>0.015</radius><length>0.03</length></cylinder></geometry></collision>
@@ -380,7 +380,7 @@
     </model>
     <model name="silindir2">
       <static>true</static>
-      <pose>0.2075 0.0625 0.0180 0 0 0</pose>
+      <pose>0.2075 0.0625 0.0180 0 0 0.0000</pose>
       <link name="link">
         <visual name="gorunum"><geometry><cylinder><radius>0.015</radius><length>0.03</length></cylinder></geometry><material><ambient>0.1 0.3 0.9 1</ambient><diffuse>0.1 0.3 0.9 1</diffuse></material></visual>
         <collision name="carpisma"><geometry><cylinder><radius>0.015</radius><length>0.03</length></cylinder></geometry></collision>

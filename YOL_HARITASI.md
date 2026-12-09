@@ -50,6 +50,7 @@ Durum işaretleri: ✅ bitti · 👉 şu an · ⬜ sırada
 
 ### 6. Kalibrasyon
 - ⬜ **6a** Servo açısı ↔ model açısı eşlemesi
+  - ⚠️ 09.12 (11a'da bulundu): geçerli model planının 6 noktasından 4'ü `servo_esleme.py` VARSAYIMI + eski STM32 sınırlarıyla (omuz 50–145, dirsek 55–110) servo sınırı dışına düşüyor (ör. "in" → dirsek 8°). 6a'da: hangi kanal hangi kol (kanal 2 = üst kol), YON/sıfırlar, sonra `kol.c` ACI_MIN/MAX ve `sahte_stm32.py` sınırları yeniden. Simülasyonda görev model açılarıyla yürütülüyor
 - ⬜ **6b** Kıskaç açısı ↔ açıklık (mm)
 - ⬜ **6c** Taban sıfırı, tabla eğimi
 
@@ -72,12 +73,11 @@ Böylece hem düz program hem ROS düğümü hem RL simülasyonu aynı kodu kull
 
 ### 10. Küp / silindir tespiti
 - ✅ **10a** Nesneleri tahtadan ayırma (arka plan farkı / HSV) (09.12: `tespit.py` `nesne_maskesi`: S > 100 (tahta/gölge 0, masa 77, nesneler 160+), ELLIPSE 5×5 açma → kapatma; boş tahta 0 leke, nesneli 5 leke. Renkten bağımsız: şekil 10c'de, renk ton ortalamasıyla ayrı. Arka plan farkı → Vakit kalırsa)
-- ⬜ **10b** Kontur, alan, merkez
-- ⬜ **10c** Sınıflandırma: dairesellik 4πA/P² (daire ≈ 0,9+, kare ≈ 0,78)
-  - ⚠️ 09.12 deney: piksel merdiveni yüzünden 4πA/P² dönmeye duyarlı (düz kare 0,785, 30° dönük kare 0,680, daire 0,863). Dönmeye dayanıklı ölçü kullan: alan / minAreaRect alanı (kare ≈ 1, daire ≈ 0,785) ya da approxPolyDP köşe sayısı. Çekirdek ELLIPSE seçildi: açma+kapatma etkisi açıdan bağımsız (RECT dönük karede +0,062, ELLIPSE +0,031)
+- ✅ **10b** Kontur, alan, merkez (09.12: P1 `nesneleri_bul` findContours+moments, en az alan 300; ham hata 1,3–4,0 mm. P2 `yukseklik_duzelt` K+(xy−K)·(447−h)/447 → 0,6–2,2 mm (kalan: yan yüz merkezi içe çekiyor → aşırı düzeltme). P3 `ust_yuz_merkezi`: kontur içi VE V > 180 (üst yüz 216–222; 150'de kup2 yan yüzü giriyordu, 1,47 mm) → **0,01–0,08 mm**. `adim10_nesneler.py` üçünü yan yana yazar, `goruntuler/nesneler.png` sarı = leke, pembe = üst yüz merkezi. ⚠️ V_ESIK Gazebo ışığına göre → gerçek kamerada 8b'den sonra yeniden ayarla. h şimdilik elle → 10c sınıfından)
+- ✅ **10c** Sınıflandırma (09.12): `tespit.py` `ust_yuz_maskesi` (P1 yeniden düzenleme), `en_buyuk_kontur`, `sinifla` = üst yüz alanı / minAreaRect alanı (kare ~1,00, daire π/4 ≈ 0,785, eşik 0,89; dönük kare 0°/30°/45° → 1,000/0,973/0,988), `ust_yuz_kenari_mm` (minAreaRect köşeleri homografiyle mm) + `yukseklik_tahmini` h = 447·s/(447+s) (VARSAYIM yükseklik = genişlik; hata ~0,5 mm) → `YUKSEKLIK` sözlüğüne gerek kalmadı, `renk_adi` ton ortancası (kırmızı H<10 ya da >170, mavi 95–130; ortalama DEĞİL: 1 ile 178'in ortalaması yeşil). Zor test dünyası `kol_dunya_10c.sdf` (`dunya_olustur.py` nesne başına renk + dönme; + kırmızı silindir, mavi küp, 30° dönük 25 mm küp) → `goruntuler/nesneli_10c.png`. `adim10_siniflandir.py`: **8/8 doğru** (sınıf + renk), tahmini h ile konum hatası ≤ 0,12 mm, `goruntuler/siniflandirma.png` etiketli. Sınırlama: birbirine değen nesneler tek leke olur. 🏠 gerçek kamerada V_ESIK, ton aralıkları yeniden ayarlanacak
 
 ### 11. Görev
-- ⬜ **11a** Bul → git → al → kaldır → kutuya bırak
+- ⬜ **11a** Bul → git → al → kaldır → kutuya bırak (09.12: 11a-1 `tespit.py` `nesneleri_tani` ✅, 11a-2 `gorev.py` `ara_noktalar` (üstüne z70 → in z=3+h/2 → kapat → kaldır → kutuya z60 → bırak; kutular küp (80,−130), silindir (80,+130), kıskaç 85/25 VARSAYIM) + `acilara_cevir` (ya hep ya hiç) ✅; 10c dünyasında 4/8 ulaşılabilir (r ≤ ~150; 183+ mm ulaşılamaz). 11a-3 `adim11_gorev.py` kuru plan ✅ (en yakın önce, `goruntuler/gorev_plani.png` yeşil sıra no + kırmızı ✕). Sıradaki 11a-4 RViz/Gazebo.da yürütme)
 - ⬜ **11b** Hata durumları (ulaşılamayan, alınamayan nesne)
 - ⬜ **11c** Uçtan uca test, başarı oranı ölçümü
 
@@ -120,6 +120,20 @@ Kaynak önce dağınık (birbirine değmeyen), sonra 3'er katlı kuleler (kat sa
 - ⬜ **14d** Kule bırakma hassasiyeti 🏠: hız ↑ → sallanma ↑ → devrilme; devirmeyen en yüksek hızı bul
 - ⬜ **14e** Ölçüm: rastgele sıra vs en iyi sıra süresi, devrilen kule sayısı, başarı oranı
 
+### 15. Mobil taban: kol + küçük tekerlekli taban (09.12 fikri; 11 bittikten sonra, önce 💻 simülasyon)
+Hedef: kol küçük, ayrı bir diferansiyel sürüşlü tabanın üstünde (valiz şasisi DEĞİL); yerdeki nesnelere gidip alır, kutuya taşır.
+Akış: **yaklaş → dur → bak → al** (odometri cm hatalı, kol erişimi 58–177 mm → son konumu kamera düzeltir).
+- ⬜ **15a** 💻 Gazebo: kol URDF'ini küçük DiffDrive tabana bağla (Valiz2'deki DiffDrive/köprü yapısı örnek), `/cmd_vel`, `/odom`
+  - ⚠️ Kolun en alçak erişimi tabanından ~15 mm aşağısı (5d: M z −15..217) → kol tabanı yerden en fazla ~20–25 mm yüksekte olmalı (şasinin önünde alçak bir kat / oyuk); yoksa yerdeki küpe uzanamaz
+- ⬜ **15b** 💻 Kamera: şasinin arkasında direk, ~200–250 mm yükseklik, 45–60° aşağı eğik, kolun önündeki zemine (~50–300 mm) bakar. Bakarken kol yana "park" duruşunda (görüşü kapatmasın). Homografi: tahta zeminde, kol tabanına göre bilinen yerde → çıktı doğrudan kol koordinatı (9a–9b kodu aynen). Paralaks formülü eğik kamerada da geçerli, K = kamera merkezinin zemindeki dik izdüşümü (görüntü merkezi DEĞİL), HC = kamera yüksekliği. Deney: eğim 30/45/60° → mesafeye göre mm hatası. Pi 5'te 2 kamera girişi var: gerekirse 2. kamera ileriye (arama)
+- ⬜ **15c** 💻 Yaklaşma: uzaktan nesneyi gör → dön/ilerle → erişim alanına girince dur (basit P denetleyici; Nav2 gerekirse sonra)
+- ⬜ **15d** 💻 Uçtan uca simülasyon: yerdeki nesneleri topla → kutuya götür; başarı oranı, süre
+- ⬜ **15f** 💻 Basit engelden kaçınma (09.12 kullanıcı fikri): önde 2–3 mesafe sensörü (sim: gpu_lidar ışını / ray; gerçek: VL53L0X ToF ya da HC-SR04), önce kural tabanlı (engel yakınsa dur → boş tarafa dön → hedefe yeniden yönel), istenirse Nav2 (Valiz2'de kurulu). Engel ile alınacak nesneyi ayırma: nesne renkli (S eşiği), engel değil / ya da yükseklik. Ölçüm: engelli dünyada başarı oranı, çarpma sayısı
+- ⬜ **15e** 🏠 Donanım (vakit kalırsa): küçük 2WD şasi + enkoderli motor; STM32 TIM2/TIM5 enkoder modu, TIM3/TIM4 motor PWM, yeni komut `V,sol,sag`; servolara AYRI 5 V regülatör (motor akımı servo hattını düşürmesin), ortak GND
+- Şasi (09.12): REX tarzı 4WD iki katlı akrilik şasi KİTİ (kollu hazır ürün değil, kol bizimki). 4WD = skid steer → dönüşte odometri hatası büyük, son konumu kamera düzelttiği için sorun değil (raporda belirt). TT motorlar enkodersiz → en az 2 enkoderli motor ya da optik disk
+- Kol yüksekliği B planı (kullanıcı kararı 09.12): kol alçağa monte edilemezse nesneler yerde değil **alçak yükseltilerin üstünde** durur; raporda kolun erişim sınırı olarak 5d çalışma alanı haritasıyla gerekçelendirilir
+- Açık sorular: motor/sürücü/batarya seçimi; Pi + kamera tabana mı, kabloyla mı
+
 ---
 
 ## 🔀 Sıra değişikliği (06.12.2026): önce simülasyon, sonra gerçek kol
@@ -152,6 +166,16 @@ Kullanıcı haftaya (14.12) eve gidiyor → kol haftası 1. hafta. Kalan iş tah
 | 4 | 13a–13c RL | RL vs IK karşılaştırması |
 | 5 | Rapor sonuçları, README, video, yedek gün | Teslime hazır |
 
+## 🗓️ Hafta sonu planı (09.12 kararı): kol + Pi + STM32 elde, kamera pazartesi
+
+- **Per–Cum 💻:** 11a-4 simülasyon görevi bitsin; adım 4 klavye kumandası sahte STM32 ile hazırlansın (6a'da araç olarak)
+- **Cumartesi 🏠:** 3d gerçek UART (`/dev/ttyAMA0`), **6a** servo ↔ model eşlemesi + yeni servo sınırları (11a bulgusu). Küçük adımlar, servo zorlanırsa fişi çek
+- **Pazar 🏠:** kumpas ölçümleri (1-5, 2-3, 6-7, P1, P2, tabla yatay), 6b kıskaç açısı ↔ açıklık, 6c taban sıfırı, 7c kağıttaki bilinen noktalara git + cetvelle hata
+- **Telefon ön denemesi (isteğe bağlı):** telefon sabit + tepeden dik, boş ve nesneli tahta fotoğrafı, yükseklik cetvelle; S/V/ton eşikleri gerçek ışıkta. Kamera kalibrasyonu yerine geçmez
+- **Zemin (09.12):** gerçek masa kahverengi ahşap → doygunluğu S>100 olabilir (sim masası 77), tonu kırmızıya yakın. Telefonla boş masa fotoğrafı → S ölç; öneri her durumda altına beyaz karton / A3. Satranç tahtası sadece kalibrasyon (H) + test için gerçek konum; H zemin düzlemi için geçerli, kamera/masa oynamazsa tahta kaldırılabilir
+- **Pazartesi 🏠:** 8a–8b Camera Module 3, 9–10 gerçek görüntüde
+- **3B baskı nesneleri (sim ile aynı):** küp 20 ×2 kırmızı, 25 ×1 kırmızı, 30 ×1 kırmızı + ×1 mavi; silindir Ø30×30 ×2 mavi + ×1 kırmızı; tepsi 70×70×3 (+5 mm kenar) ×2 gri/beyaz/siyah. %10–15 doluluk (SG90 zayıf), mat PLA (parlama üst yüz maskesini bozar), beyaz/siyah/gri nesne YOK. Önce 20 ve 30 mm küp: kıskaç 30'u alamazsa 25'e in, sim dünyasını güncelle. İsteğe bağlı kamera tutucu (~45 cm)
+
 ## ➕ Vakit kalırsa (öncelik sırasıyla)
 
 1. **Ölçüm/değerlendirme (rapor için şart):** 50 al-bırak denemesi başarı oranı + hata nedenleri, kamera→kol konum hatası (mm, bölge bölge), tahta temizleme süresi, simülasyon vs gerçek karşılaştırması
@@ -160,7 +184,8 @@ Kullanıcı haftaya (14.12) eve gidiyor → kol haftası 1. hafta. Kalan iş tah
 3. **Dijital ikiz:** gerçek kol hareket ederken RViz/Gazebo modeli canlı takip (~1 gün, 12a joint_states hazır)
 4. **Tıkla-al arayüzü:** kamera görüntüsünde nesneye tıkla → kol alır (~2–3 gün)
 5. **Görüntüyle düzeltme (kapalı döngü):** yaklaşınca kamerayla hatayı ölç, düzelt (~2–3 gün)
-6. **Humanoid (ayrı proje, sadece simülasyon):** asıl görev + ölçümler bittikten sonra; 13 RL'nin devamı olarak yürüme/denge öğretme. Bitirmeye karışmaz, portfolyo projesi
+6. **Kolun kendisi Gazebo'da (09.12):** kapalı zincir URDF'te kesik → fizikte pasif çubuklar sallanır. Çözüm: kol modelinde yerçekimi kapalı + 9 eklemin hepsi JointPositionController ile `ileri()` açılarına sürülür; tutma DetachableJoint. ~1–2 gün. 11a-4'te kol RViz'de, nesneler Gazebo'da set_pose ile (karma)
+7. **Humanoid (ayrı proje, sadece simülasyon):** asıl görev + ölçümler bittikten sonra; 13 RL'nin devamı olarak yürüme/denge öğretme. Bitirmeye karışmaz, portfolyo projesi
 - Önerilmez: MoveIt 2 (kapalı döngülü paralel kolu iyi desteklemiyor)
 
 ## Takvim (27.11.2026'dan itibaren, ~26 hafta)

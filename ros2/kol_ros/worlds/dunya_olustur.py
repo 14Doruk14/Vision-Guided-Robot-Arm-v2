@@ -10,12 +10,21 @@ TAHTA_X0 = 0.045             # tahtanın kola yakın kenarı (taban yarıçapı 
 TAHTA_KALINLIK = 0.003
 KAMERA = (TAHTA_X0 + KARE * KARE_SAYISI / 2, 0.0, 0.45)   # tahtanın ortasının 45 cm üstü
 KAMERA_GORUS = math.radians(66)                             # Camera Module 3 yatay görüş açısı
-NESNELER = [  # (ad, tür, kare sütunu, kare satırı, ölçü)
-    ("kup1", "kup", 2, 3, 0.020), ("kup2", "kup", 5, 1, 0.030), ("kup3", "kup", 1, 6, 0.020),
-    ("silindir1", "silindir", 4, 5, 0.030), ("silindir2", "silindir", 6, 6, 0.030),
+NESNELER = [  # (ad, tür, renk, kare sütunu, kare satırı, ölçü, dönme derece)
+    ("kup1", "kup", "kirmizi", 2, 3, 0.020, 0), ("kup2", "kup", "kirmizi", 5, 1, 0.030, 0),
+    ("kup3", "kup", "kirmizi", 1, 6, 0.020, 0),
+    ("silindir1", "silindir", "mavi", 4, 5, 0.030, 0), ("silindir2", "silindir", "mavi", 6, 6, 0.030, 0),
 ]
+NESNELER_10C = NESNELER + [   # 10c zor test: renk tür ile ters, bir küp dönük
+    ("silindir3", "silindir", "kirmizi", 1, 1, 0.030, 0),
+    ("kup4", "kup", "mavi", 6, 3, 0.030, 0),
+    ("kup5", "kup", "kirmizi", 3, 7, 0.025, 30),
+]
+KUTULAR = [("kup_kutusu", 0.080, -0.140), ("silindir_kutusu", 0.080, 0.140)]   # pi/gorev.py KUTU ile aynı yer
+KUTU_KENAR = 0.07
 RENK = {"siyah": "0.05 0.05 0.05 1", "beyaz": "0.95 0.95 0.95 1",
-        "kup": "0.85 0.1 0.1 1", "silindir": "0.1 0.3 0.9 1"}
+        "kirmizi": "0.85 0.1 0.1 1", "mavi": "0.1 0.3 0.9 1",
+        "gri": "0.5 0.5 0.5 1"}
 
 
 def malzeme(renk):
@@ -46,7 +55,7 @@ def tahta():
     </model>"""
 
 
-def nesne(ad, tur, sutun, satir, olcu):
+def nesne(ad, tur, renk, sutun, satir, olcu, donme=0):
     x, y = kare_merkezi(sutun, satir)
     if tur == "kup":
         geo = f"<box><size>{olcu} {olcu} {olcu}</size></box>"
@@ -55,10 +64,21 @@ def nesne(ad, tur, sutun, satir, olcu):
     return f"""
     <model name="{ad}">
       <static>true</static>
-      <pose>{x:.4f} {y:.4f} {TAHTA_KALINLIK + olcu / 2:.4f} 0 0 0</pose>
+      <pose>{x:.4f} {y:.4f} {TAHTA_KALINLIK + olcu / 2:.4f} 0 0 {math.radians(donme):.4f}</pose>
       <link name="link">
-        <visual name="gorunum"><geometry>{geo}</geometry>{malzeme(tur)}</visual>
+        <visual name="gorunum"><geometry>{geo}</geometry>{malzeme(renk)}</visual>
         <collision name="carpisma"><geometry>{geo}</geometry></collision>
+      </link>
+    </model>"""
+
+def kutu(ad, x, y):
+    """Görev tepsisi: 3 mm kalın, gri (doygunluğu 0: kamera onu nesne sanmasın)."""
+    return f"""
+    <model name="{ad}">
+      <static>true</static>
+      <pose>{x} {y} {TAHTA_KALINLIK / 2} 0 0 0</pose>
+      <link name="link">
+        <visual name="gorunum"><geometry><box><size>{KUTU_KENAR} {KUTU_KENAR} {TAHTA_KALINLIK}</size></box></geometry>{malzeme("gri")}</visual>
       </link>
     </model>"""
 
@@ -83,7 +103,7 @@ def kamera():
     </model>"""
 
 
-def dunya(nesneli=True):
+def dunya(nesneler=(), kutular=False):
     return f"""<?xml version="1.0" ?>
 <sdf version="1.8">
   <world name="kol_dunya">
@@ -106,7 +126,7 @@ def dunya(nesneli=True):
         <visual name="gorunum"><geometry><plane><normal>0 0 1</normal><size>2 2</size></plane></geometry>
           <material><ambient>0.55 0.4 0.25 1</ambient><diffuse>0.55 0.4 0.25 1</diffuse></material></visual>
       </link>
-    </model>{tahta()}{''.join(nesne(*n) for n in NESNELER) if nesneli else ''}{kamera()}
+    </model>{tahta()}{''.join(nesne(*n) for n in nesneler)}{''.join(kutu(*k) for k in KUTULAR) if kutular else ''}{kamera()}
   </world>
 </sdf>
 """
@@ -114,8 +134,9 @@ def dunya(nesneli=True):
 
 if __name__ == "__main__":
     klasor = os.path.dirname(os.path.abspath(__file__))
-    for ad, nesneli in (("kol_dunya.sdf", True), ("kol_dunya_bos.sdf", False)):
-        yol = os.path.join(klasor, ad)
+    for ad, nesneler, kutular in (("kol_dunya.sdf", NESNELER, False), ("kol_dunya_bos.sdf", (), False),
+                                  ("kol_dunya_10c.sdf", NESNELER_10C, True)):
+        yol = os.path.join(klasor, ad)                       # ← bu satır geri gelecek
         with open(yol, "w", encoding="utf-8") as f:
-            f.write(dunya(nesneli))
+            f.write(dunya(nesneler, kutular))
         print(yol, "yazıldı")
