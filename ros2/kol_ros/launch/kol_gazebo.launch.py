@@ -17,7 +17,8 @@ def generate_launch_description():
         ExecuteProcess(cmd=["gz", "sim", "-r", dunya], output="screen", condition=IfCondition(arayuz)),
         ExecuteProcess(cmd=["gz", "sim", "-s", "-r", dunya], output="screen", condition=UnlessCondition(arayuz)),
         Node(package="ros_gz_bridge", executable="parameter_bridge", output="screen",
-             arguments=["/clock@rosgraph_msgs/msg/Clock[gz.msgs.Clock",
-                        "/kamera@sensor_msgs/msg/Image[gz.msgs.Image"]),
+            arguments=["/clock@rosgraph_msgs/msg/Clock[gz.msgs.Clock",
+                        "/kamera@sensor_msgs/msg/Image[gz.msgs.Image",
+                        "/world/kol_dunya/set_pose@ros_gz_interfaces/srv/SetEntityPose"]),
         Node(package="rqt_image_view", executable="rqt_image_view", arguments=["/kamera"]),
     ])

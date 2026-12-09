@@ -34,6 +34,7 @@ setup(
             'eklem_yayinci = kol_ros.eklem_yayinci:main',
             'kol_surucu = kol_ros.kol_surucu:main',
             'goruntu_kaydet = kol_ros.goruntu_kaydet:main',
+            'gorev_dugumu = kol_ros.gorev_dugumu:main',
         ],
     },
 )
