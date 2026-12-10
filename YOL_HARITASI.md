@@ -133,6 +133,11 @@ Akış: **yaklaş → dur → bak → al** (odometri cm hatalı, kol erişimi 58
 - Şasi (09.12): REX tarzı 4WD iki katlı akrilik şasi KİTİ (kollu hazır ürün değil, kol bizimki). 4WD = skid steer → dönüşte odometri hatası büyük, son konumu kamera düzelttiği için sorun değil (raporda belirt). TT motorlar enkodersiz → en az 2 enkoderli motor ya da optik disk
 - Kol yüksekliği B planı (kullanıcı kararı 09.12): kol alçağa monte edilemezse nesneler yerde değil **alçak yükseltilerin üstünde** durur; raporda kolun erişim sınırı olarak 5d çalışma alanı haritasıyla gerekçelendirilir
 - Açık sorular: motor/sürücü/batarya seçimi; Pi + kamera tabana mı, kabloyla mı
+- **Kol: EEZYbotARM MK2** (10.12 kararı; MK1'in SG90'ları zorlanıyor). STL'ler `Downloads\EBAmk2_*.STL`, ölçüler: 1-5 135.1, 1-V 57.5, V-R 135, R-5 57, 5-7 147, 2-3 135, 4-6 147, üçgen 71/43/43, 6-7 18.1; easyEEZYbotARM: L1 92, L4 87, q2 39..120. Servo: 3× MG996R 180° (1 var, +2 alınacak) + SG90 kıskaç, servolara ayrı 5–6 V ≥5 A regülatör. Taban dişli oranı ~1:2 → 180° servo ile ±45° yeter (360° sürekli servo YOK: konum kontrolü yok; tam tur → Vakit kalırsa)
+  - Yerleşim: **kol şasinin arkasında öne bakar, sepet ortada (kol ekseninden 150–200 mm, kenarı ≤40–50 mm), küp önde yerde**; şasi ≥ ~25×20 cm, yerden 30 mm; batarya önde/altta (karşı ağırlık); kamera direği yanda-arkada
+  - Erişim (`pi/adim15_mk2_erisim.py`, `goruntuler/mk2_erisim.png`): standart kıskaçla yerdeki küpe ulaşamaz → **aşağı L ara parçası** (CLAW STD INTERFACE 22×25 mm, Ø3,2) ile tutma noktası ~80 mm aşağı (güvenli seçim; geniş sınırla 60 yeter, kütüphane sınırıyla ~80 gerekir). Gerçek eklem sınırları MK2 basılınca ölçülecek
+  - Renk: kol mat gri (S düşük → nesne maskesine girmez), nesneler doygun renk
+- ⬜ **15g** 🏠 **AS5600 taban açı sensörü** (10.12 kararı): manyetik enkoder (I2C, 12 bit) taban dişlisinin eksenine, mıknatıs gövdeye. STM32 I2C1'den okur, yeni komut/alan (S cevabına ölçülen taban açısı). Kullanım: komut açısı vs ölçülen açı → yük altında taban hatası, geri boşluk (backlash), adım cevabı grafikleri (rapora kontrol bölümü); istenirse basit düzeltme (ölçülen hataya göre hedefi kaydır). ~1 gün. İleride 360° tabanın (Vakit kalırsa) geri besleme sensörü de bu olur
 
 ---
 
@@ -185,7 +190,8 @@ Kullanıcı haftaya (14.12) eve gidiyor → kol haftası 1. hafta. Kalan iş tah
 4. **Tıkla-al arayüzü:** kamera görüntüsünde nesneye tıkla → kol alır (~2–3 gün)
 5. **Görüntüyle düzeltme (kapalı döngü):** yaklaşınca kamerayla hatayı ölç, düzelt (~2–3 gün)
 6. **Kolun kendisi Gazebo'da (09.12):** kapalı zincir URDF'te kesik → fizikte pasif çubuklar sallanır. Çözüm: kol modelinde yerçekimi kapalı + 9 eklemin hepsi JointPositionController ile `ileri()` açılarına sürülür; tutma DetachableJoint. ~1–2 gün. 11a-4'te kol RViz'de, nesneler Gazebo'da set_pose ile (karma)
-7. **Humanoid (ayrı proje, sadece simülasyon):** asıl görev + ölçümler bittikten sonra; 13 RL'nin devamı olarak yürüme/denge öğretme. Bitirmeye karışmaz, portfolyo projesi
+7. **360° taban (10.12):** tam tur dönen taban. Önerilen yol: NEMA17 step + TMC2209 + homing anahtarı (12 V), MK2 tabanına yeni montaj/dişli; alternatif sürekli servo + AS5600 (15g) + PID. Kablolar sarılmasın diye yazılımda ±180° sınır (ya da slip ring). Görev bunu gerektirmiyor (yerleşimde ±45° yeter); kontrol mühendisliği katkısı için. ~1–2+ hafta
+8. **Humanoid (ayrı proje, sadece simülasyon):** asıl görev + ölçümler bittikten sonra; 13 RL'nin devamı olarak yürüme/denge öğretme. Bitirmeye karışmaz, portfolyo projesi
 - Önerilmez: MoveIt 2 (kapalı döngülü paralel kolu iyi desteklemiyor)
 
 ## Takvim (27.11.2026'dan itibaren, ~26 hafta)
